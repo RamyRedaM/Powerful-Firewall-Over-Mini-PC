@@ -23,7 +23,7 @@ function spark(values) {
   values.forEach((v, i) => { const x = (i / (values.length - 1)) * w, y = h - (v / max) * h * 0.55 - 4; i ? g.lineTo(x, y) : g.moveTo(x, y); });
   g.lineTo(w, h); g.lineTo(0, h); g.closePath();
   const grad = g.createLinearGradient(0, h * 0.4, 0, h);
-  grad.addColorStop(0, "rgba(122,167,255,.45)"); grad.addColorStop(1, "rgba(122,167,255,0)");
+  grad.addColorStop(0, "rgba(37,99,235,.28)"); grad.addColorStop(1, "rgba(37,99,235,0)");
   g.fillStyle = grad; g.fill();
 }
 function clock() {

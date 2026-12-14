@@ -75,7 +75,7 @@ export async function overview(ctx) {
         <section class="panel"><header><h2>Household</h2><span class="small faint">Tap a device for details</span></header>
           <div class="house">
             ${o.household.map((m) => member(m.person, m.devices))}
-            ${o.unassigned.length ? member({ name: "Not assigned", color: "#545b94" }, o.unassigned) : ""}
+            ${o.unassigned.length ? member({ name: "Not assigned", color: "#9ca3af" }, o.unassigned) : ""}
           </div></section>
         <div class="stack">
           <section class="panel"><header><h2>Coming up</h2><a class="small" href="#/schedules">Schedules</a></header>
@@ -138,8 +138,8 @@ export function liveChart(canvas, points) {
   return chart(canvas, {
     type: "line",
     data: { labels, datasets: [
-      { label: "Download", data: points.map((p) => p.down_bps / 1e6), borderColor: CHART_COLORS.down, backgroundColor: "rgba(122,167,255,.14)", fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
-      { label: "Upload", data: points.map((p) => p.up_bps / 1e6), borderColor: CHART_COLORS.up, backgroundColor: "rgba(196,155,255,.08)", fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
+      { label: "Download", data: points.map((p) => p.down_bps / 1e6), borderColor: CHART_COLORS.down, backgroundColor: "rgba(37,99,235,.12)", fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
+      { label: "Upload", data: points.map((p) => p.up_bps / 1e6), borderColor: CHART_COLORS.up, backgroundColor: "rgba(124,58,237,.08)", fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
     ] },
     options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
       scales: { x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: "Mbit/s" } } },

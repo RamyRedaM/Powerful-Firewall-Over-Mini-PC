@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Dashboard in light mode
+- Dashboard, sign-in page and the mini PC status screen (kiosk) switched to a light theme: white panels with
+  soft borders and shadows, dark text, darker accent colours so text keeps good contrast on white
+- Charts, tags and the logo recoloured to match; all README screenshots retaken
+- Fix: "Check" on a device works while the first-sign-in password change is still pending (read-only action)
 ### Diagrams redrawn in light mode
 - All 5 diagrams (schematic, gateway and single-port topology, cabling, software architecture) redrawn on a white
   background with realistic hardware: 3D mini PC with its real rear ports, ISP router with antennas, fibre ONT,

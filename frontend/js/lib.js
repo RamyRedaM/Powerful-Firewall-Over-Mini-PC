@@ -220,4 +220,4 @@ export function icon(name, size = 18, color = "currentColor") {
   return raw(`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.unknown}</svg>`);
 }
 
-export const CHART_COLORS = { down: "#7aa7ff", up: "#c49bff", grid: "rgba(176,181,220,.12)", tick: "#8389b8", block: "#f0706a", ok: "#4cc9a6", amber: "#f2b544" };
+export const CHART_COLORS = { down: "#2563eb", up: "#7c3aed", grid: "rgba(17,24,39,.08)", tick: "#6b7280", block: "#dc2626", ok: "#059669", amber: "#d97706" };

@@ -252,8 +252,8 @@ export async function traffic(ctx) {
     const fmt = (t) => typeof t === "number" ? new Date(t * 1000).toLocaleString("en-GB", range === "24h" ? { hour: "2-digit", minute: "2-digit" } : { weekday: "short", hour: "2-digit" }) : t;
     chart(m.querySelector("#series"), { type: range === "24h" || range === "7d" ? "line" : "bar",
       data: { labels: s.points.map((p) => fmt(p.t)), datasets: [
-        { label: "Download", data: s.points.map((p) => p.down / 1e9), borderColor: CHART_COLORS.down, backgroundColor: range === "24h" || range === "7d" ? "rgba(122,167,255,.15)" : CHART_COLORS.down, fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
-        { label: "Upload", data: s.points.map((p) => p.up / 1e9), borderColor: CHART_COLORS.up, backgroundColor: range === "24h" || range === "7d" ? "rgba(196,155,255,.1)" : CHART_COLORS.up, fill: true, tension: .3, pointRadius: 0, borderWidth: 2 }] },
+        { label: "Download", data: s.points.map((p) => p.down / 1e9), borderColor: CHART_COLORS.down, backgroundColor: range === "24h" || range === "7d" ? "rgba(37,99,235,.12)" : CHART_COLORS.down, fill: true, tension: .3, pointRadius: 0, borderWidth: 2 },
+        { label: "Upload", data: s.points.map((p) => p.up / 1e9), borderColor: CHART_COLORS.up, backgroundColor: range === "24h" || range === "7d" ? "rgba(124,58,237,.08)" : CHART_COLORS.up, fill: true, tension: .3, pointRadius: 0, borderWidth: 2 }] },
       options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
         scales: { x: { ticks: { maxTicksLimit: 10 }, grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: "GB" } } },
         plugins: { legend: { align: "end", labels: { boxWidth: 10, boxHeight: 10 } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${bytes(c.parsed.y * 1e9)}` } } } } });
@@ -278,7 +278,7 @@ export async function traffic(ctx) {
     const h = await GET("/api/traffic/heatmap");
     const max = Math.max(1, ...h.grid.flat());
     m.querySelector("#heat").innerHTML = html`<div class="week heat"><span></span>${Array.from({ length: 24 }, (_, i) => html`<span style="text-align:center">${i % 6 === 0 ? i : ""}</span>`)}
-      ${h.grid.map((row, d) => html`<span>${DAYS[d]}</span>${row.map((v, hr) => html`<i title="${DAYS[d]} ${hr}:00, ${bytes(v)} per hour" style="background:rgba(122,167,255,${(0.08 + 0.92 * (v / max)).toFixed(2)})"></i>`)}`)}</div>`.s;
+      ${h.grid.map((row, d) => html`<span>${DAYS[d]}</span>${row.map((v, hr) => html`<i title="${DAYS[d]} ${hr}:00, ${bytes(v)} per hour" style="background:rgba(37,99,235,${(0.08 + 0.92 * (v / max)).toFixed(2)})"></i>`)}`)}</div>`.s;
   };
   const loadLive = async () => { const l = await GET("/api/traffic/live"); if (ctx.alive()) liveChart(m.querySelector("#live"), l.points); };
   m.querySelectorAll("#rng button").forEach((b) => b.addEventListener("click", () => { range = b.dataset.r; m.querySelectorAll("#rng button").forEach((x) => x.setAttribute("aria-pressed", x === b)); loadSeries(); }));
