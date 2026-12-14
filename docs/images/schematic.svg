@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1080" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2b544"/></marker>
+    <marker id="gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4cc9a6"/></marker>
+    <style>
+      .t{fill:#e9ebf7}.s{fill:#b0b5dc;font-size:11.5px}.f{fill:#8389b8;font-size:11px}.h{font-weight:700}
+      .box{fill:#242a52;stroke:#3a4180;stroke-width:1.5}.in{fill:#1c2142;stroke:#3a4180;stroke-width:1.2}
+      .eth{stroke:#e9ebf7;stroke-width:3;fill:none}.wifi{stroke:#b0b5dc;stroke-width:2;fill:none;stroke-dasharray:7 6}
+      .num{fill:#f2b544}.numt{fill:#2a1f05;font-weight:800;font-size:12px}.y{fill:#f2b544}.g{fill:#4cc9a6}
+    </style>
+  </defs>
+  <rect width="1200" height="1080" rx="16" fill="#1c2142"/>
+  <text x="30" y="40" class="t h" font-size="20">Mini PC Family Firewall: detailed schematic (gateway mode, example addresses)</text>
+  <text x="30" y="62" class="s">Physical connections, IP plan, services and ports on the mini PC, and the path every packet takes. Port names are examples; the installer detects yours.</text>
+  <g transform="translate(870,58)">
+    <line x1="0" y1="0" x2="26" y2="0" class="eth"/><text x="32" y="4" class="f">Ethernet</text>
+    <line x1="92" y1="0" x2="118" y2="0" class="wifi"/><text x="124" y="4" class="f">Wi-Fi</text>
+    <line x1="168" y1="0" x2="194" y2="0" stroke="#f2b544" stroke-width="2"/><text x="200" y="4" class="f">filtered path</text>
+  </g>
+
+  <!-- ================= Row 1: internet, ONT, ISP router ================= -->
+  <g transform="translate(30,90)">
+    <path d="M30 70 a30 30 0 0 1 20-52 a38 38 0 0 1 70-8 a30 30 0 0 1 48 28 a24 24 0 0 1-8 46 h-122 a24 24 0 0 1-8-14z" fill="#242a52" stroke="#3a4180" stroke-width="1.5"/>
+    <text x="100" y="62" class="t h" text-anchor="middle">Internet</text>
+    <text x="100" y="78" class="f" text-anchor="middle">Quad9 / Cloudflare DNS</text>
+  </g>
+  <rect x="250" y="105" width="140" height="70" rx="10" class="box"/>
+  <text x="320" y="135" class="t h" text-anchor="middle">Fibre ONT</text>
+  <text x="320" y="153" class="s" text-anchor="middle">ISP handoff</text>
+  <line x1="208" y1="140" x2="250" y2="140" class="eth"/>
+
+  <rect x="440" y="88" width="400" height="140" rx="12" class="box"/>
+  <text x="640" y="112" class="t h" text-anchor="middle">ISP router (e.g. e&amp; / du), stays as the internet side</text>
+  <text x="640" y="131" class="s" text-anchor="middle">LAN moved to 192.168.100.1/24, NAT to the internet</text>
+  <text x="640" y="148" class="s" text-anchor="middle">DHCP: ON (serves only the mini PC)   Wi-Fi: OFF   IPv6 on LAN: OFF</text>
+  <rect x="458" y="170" width="54" height="36" rx="5" class="in"/><text x="485" y="192" class="s" text-anchor="middle">WAN</text>
+  <rect x="530" y="170" width="54" height="36" rx="5" class="in" stroke="#f2b544"/><text x="557" y="192" class="s" text-anchor="middle">LAN 1</text>
+  <rect x="592" y="170" width="54" height="36" rx="5" class="in"/><text x="619" y="192" class="s" text-anchor="middle">LAN 2</text>
+  <rect x="654" y="170" width="54" height="36" rx="5" class="in"/><text x="681" y="192" class="s" text-anchor="middle">LAN 3</text>
+  <rect x="716" y="170" width="108" height="36" rx="5" class="in" stroke-dasharray="4 3"/><text x="770" y="186" class="f" text-anchor="middle">Wi-Fi radio</text><text x="770" y="199" class="f" text-anchor="middle">switched OFF</text>
+  <path d="M390 140 H420 V240 H485 V206" class="eth"/>
+  <text x="300" y="232" class="f">fibre / Ethernet</text>
+
+  <!-- ================= Mini PC ================= -->
+  <rect x="30" y="285" width="680" height="520" rx="14" fill="#161a35" stroke="#f2b544" stroke-width="2"/>
+  <text x="50" y="313" class="y h" font-size="15">Mini PC (origimagic C4 Air)  LAN 192.168.1.53  /  WAN 192.168.100.2</text>
+  <text x="50" y="332" class="s">AMD Ryzen 5 3500U 4C/8T up to 3.7 GHz, 8 GB DDR4, 256 GB SSD, Debian 13 amd64. Wi-Fi 5 and Bluetooth: OFF</text>
+
+  <!-- ports on the top edge -->
+  <rect x="580" y="266" width="118" height="40" rx="6" fill="#242a52" stroke="#f2b544" stroke-width="1.5"/>
+  <text x="639" y="283" class="t h" text-anchor="middle" font-size="12">2.5G port 1: WAN</text>
+  <text x="639" y="298" class="f" text-anchor="middle">enp1s0, DHCP</text>
+  <path d="M557 206 V240 H639 V266" class="eth" stroke="#f2b544"/>
+  <text x="650" y="257" class="f">Cat6, 192.168.100.0/24</text>
+
+  <!-- ports on the right edge -->
+  <rect x="690" y="372" width="118" height="44" rx="6" fill="#242a52" stroke="#f2b544" stroke-width="1.5"/>
+  <text x="749" y="390" class="t h" text-anchor="middle" font-size="12">2.5G port 2: LAN</text>
+  <text x="749" y="406" class="f" text-anchor="middle">enp2s0, .53/24</text>
+  <rect x="690" y="440" width="118" height="40" rx="6" fill="#242a52" stroke="#3a4180"/>
+  <text x="749" y="457" class="s" text-anchor="middle">DC in</text><text x="749" y="471" class="f" text-anchor="middle">own power brick</text>
+  <rect x="690" y="494" width="118" height="54" rx="6" fill="#242a52" stroke="#3a4180"/>
+  <text x="749" y="512" class="s" text-anchor="middle">HDMI / DP / USB-C</text><text x="749" y="526" class="f" text-anchor="middle">status screen</text><text x="749" y="540" class="f" text-anchor="middle">(any one)</text>
+  <rect x="690" y="562" width="118" height="40" rx="6" fill="#242a52" stroke="#3a4180"/>
+  <text x="749" y="579" class="s" text-anchor="middle">SSD 256 GB</text><text x="749" y="593" class="f" text-anchor="middle">OS, SQLite, logs</text>
+
+  <!-- services -->
+  <g>
+    <rect x="50" y="350" width="270" height="168" rx="10" class="box" stroke="#f2b544"/>
+    <text x="64" y="372" class="y h">nftables  table inet ff  (kernel)</text>
+    <text x="64" y="392" class="s">input: LAN may reach 22,53,67,80,443,8443</text>
+    <text x="64" y="408" class="s">        WAN side: nothing (replies only)</text>
+    <text x="64" y="426" class="s">forward: drop IPv6, lockdown, blocked set</text>
+    <text x="64" y="442" class="s">   (IP + MAC, both directions), DoT 853,</text>
+    <text x="64" y="458" class="s">   per-device ports, byte counters</text>
+    <text x="64" y="476" class="s">dstnat: any DNS :53 on LAN to .53</text>
+    <text x="64" y="492" class="s">srcnat: masquerade out of enp1s0 (WAN)</text>
+    <text x="64" y="510" class="f">loaded atomically by ff-policyd, last-good kept</text>
+
+    <rect x="335" y="350" width="335" height="78" rx="10" class="box"/>
+    <text x="349" y="372" class="t h">AdGuard Home   UDP/TCP 53</text>
+    <text x="349" y="391" class="s">per-device services, categories, Safe Search,</text>
+    <text x="349" y="407" class="s">cache, DoH upstream, UI on 127.0.0.1:3000</text>
+
+    <rect x="335" y="440" width="335" height="78" rx="10" class="box"/>
+    <text x="349" y="462" class="t h">dnsmasq   DHCP UDP 67 on enp2s0 (DNS off)</text>
+    <text x="349" y="481" class="s">pool .100 to .220, reservations,</text>
+    <text x="349" y="497" class="s">gives gateway .53 and DNS .53</text>
+
+    <rect x="50" y="532" width="185" height="70" rx="10" class="box"/>
+    <text x="64" y="554" class="t h">Caddy  TCP 443 / 80</text>
+    <text x="64" y="572" class="s">HTTPS, LAN address only</text>
+    <text x="64" y="588" class="s">AdGuard UI on 8443</text>
+
+    <rect x="250" y="532" width="210" height="70" rx="10" class="box"/>
+    <text x="264" y="554" class="t h">ff-web  127.0.0.1:8080</text>
+    <text x="264" y="572" class="s">dashboard, API, policy engine,</text>
+    <text x="264" y="588" class="s">scheduler, stats (user ffweb)</text>
+
+    <rect x="475" y="532" width="195" height="70" rx="10" class="box" stroke="#f2b544"/>
+    <text x="489" y="554" class="y h">ff-policyd</text>
+    <text x="489" y="572" class="s">root, Unix socket</text>
+    <text x="489" y="588" class="s">applies nftables rules</text>
+
+    <rect x="50" y="616" width="185" height="62" rx="10" class="box"/>
+    <text x="64" y="638" class="t h">SQLite on the SSD</text>
+    <text x="64" y="656" class="s">devices, rules, traffic</text>
+
+    <rect x="250" y="616" width="210" height="62" rx="10" class="box"/>
+    <text x="264" y="638" class="t h">NetworkManager</text>
+    <text x="264" y="656" class="s">LAN static, WAN by DHCP</text>
+
+    <rect x="475" y="616" width="195" height="62" rx="10" class="box"/>
+    <text x="489" y="638" class="t h">ff-nic-tune (boot)</text>
+    <text x="489" y="656" class="s">fq_codel, EEE off, rings</text>
+
+    <rect x="50" y="692" width="185" height="62" rx="10" class="box"/>
+    <text x="64" y="714" class="t h">Kiosk (cage + Chromium)</text>
+    <text x="64" y="732" class="s">reads /api/kiosk locally</text>
+
+    <rect x="250" y="692" width="210" height="62" rx="10" class="box"/>
+    <text x="264" y="714" class="t h">Backups 03:00</text>
+    <text x="264" y="732" class="s">/var/lib/.../backups</text>
+
+    <rect x="475" y="692" width="195" height="62" rx="10" class="box"/>
+    <text x="489" y="714" class="t h">Health 30 s</text>
+    <text x="489" y="732" class="s">k10temp, link speed, WAN</text>
+
+    <g stroke="#3a4180" stroke-width="1.5" fill="none">
+      <path d="M235 567 H250"/><path d="M460 567 H475" marker-end="url(#am)" stroke="#f2b544"/>
+      <path d="M572 532 V518" stroke="#f2b544" marker-end="url(#am)"/>
+    </g>
+    <text x="50" y="784" class="f">ff-web drives AdGuard Home over its local API, asks ff-policyd for every firewall change, never runs commands as root.</text>
+  </g>
+
+  <!-- ================= Access point and devices ================= -->
+  <rect x="840" y="285" width="330" height="150" rx="14" class="box"/>
+  <text x="1005" y="311" class="t h" text-anchor="middle">Wi-Fi router / mesh in Access Point mode</text>
+  <text x="1005" y="330" class="s" text-anchor="middle">bridge mode, DHCP OFF, no routing</text>
+  <rect x="858" y="345" width="70" height="36" rx="5" class="in" stroke="#f2b544"/><text x="893" y="367" class="s" text-anchor="middle">uplink</text>
+  <rect x="938" y="345" width="54" height="36" rx="5" class="in"/><text x="965" y="367" class="s" text-anchor="middle">LAN 1</text>
+  <rect x="1000" y="345" width="54" height="36" rx="5" class="in"/><text x="1027" y="367" class="s" text-anchor="middle">LAN 2</text>
+  <rect x="1062" y="345" width="92" height="36" rx="5" class="in"/><text x="1108" y="361" class="s" text-anchor="middle">Wi-Fi</text><text x="1108" y="374" class="f" text-anchor="middle">2.4/5 GHz</text>
+  <path d="M808 394 H830 V363 H858" class="eth" stroke="#f2b544"/>
+
+  <rect x="840" y="455" width="330" height="350" rx="14" fill="#161a35" stroke="#3a4180"/>
+  <text x="858" y="481" class="t h">Family devices (12)</text>
+  <text x="858" y="499" class="s">DHCP from the mini PC: gateway .53, DNS .53</text>
+  <path d="M1108 381 C1110 420 1060 440 1040 455" class="wifi"/>
+  <rect x="858" y="512" width="146" height="82" rx="10" class="box"/>
+  <text x="870" y="532" class="t h">Laptops x 3</text><text x="870" y="550" class="s">.21 .22 .23 reserved</text><text x="870" y="566" class="s">Adults / Children</text><text x="870" y="582" class="f">peak 3 x 10 Mbit/s</text>
+  <rect x="1012" y="512" width="146" height="82" rx="10" class="box"/>
+  <text x="1024" y="532" class="t h">iPads x 3</text><text x="1024" y="550" class="s">.31 .32 .33</text><text x="1024" y="566" class="s">private address OFF</text><text x="1024" y="582" class="f">peak 3 x 8 Mbit/s</text>
+  <rect x="858" y="604" width="146" height="82" rx="10" class="box"/>
+  <text x="870" y="624" class="t h">Phones x 4</text><text x="870" y="642" class="s">.41 .42 .43 .44</text><text x="870" y="658" class="s">admin = protected</text><text x="870" y="674" class="f">peak 4 x 5 Mbit/s</text>
+  <rect x="1012" y="604" width="146" height="82" rx="10" class="box"/>
+  <text x="1024" y="624" class="t h">IPTV boxes x 2</text><text x="1024" y="642" class="s">.61 .62 wired to AP</text><text x="1024" y="658" class="s">LAN 1 / LAN 2</text><text x="1024" y="674" class="f">peak 2 x 25 Mbit/s (4K)</text>
+  <path d="M965 381 V430 H1176 V645 H1158" class="eth" stroke-width="2"/>
+  <text x="858" y="712" class="s">If ISP IPTV needs the ISP router's own</text>
+  <text x="858" y="728" class="s">network, cable the TV box to ISP router LAN 2</text>
+  <text x="858" y="744" class="s">instead (outside the firewall).</text>
+  <text x="858" y="772" class="g h">No way around the mini PC:</text>
+  <text x="858" y="790" class="s">the only router on the home network is the mini PC.</text>
+
+  <!-- ================= Bottom row: IP plan, screen, flow ================= -->
+  <rect x="30" y="830" width="350" height="220" rx="12" fill="#242a52" stroke="#3a4180"/>
+  <text x="48" y="856" class="t h">IP plan (example, set at install)</text>
+  <g class="s">
+    <text x="48" y="880">192.168.1.0/24</text><text x="190" y="880" class="f">home LAN (behind the mini PC)</text>
+    <text x="48" y="900">192.168.1.53</text><text x="190" y="900" class="f">mini PC LAN port (static)</text>
+    <text x="48" y="920">.20 to .99</text><text x="190" y="920" class="f">reservations (dashboard)</text>
+    <text x="48" y="940">.100 to .220</text><text x="190" y="940" class="f">mini PC DHCP pool, 12 h</text>
+    <text x="48" y="960">192.168.100.1</text><text x="190" y="960" class="f">ISP router (new LAN)</text>
+    <text x="48" y="980">192.168.100.2</text><text x="190" y="980" class="f">mini PC WAN port (DHCP)</text>
+    <text x="48" y="1000">https://192.168.1.53</text><text x="190" y="1000" class="f">dashboard (sign-in)</text>
+    <text x="48" y="1020">ssh 192.168.1.53</text><text x="190" y="1020" class="f">maintenance, ff-recover</text>
+    <text x="48" y="1040">Timezone</text><text x="190" y="1040" class="f">Asia/Dubai (schedules)</text>
+  </g>
+
+  <rect x="400" y="830" width="770" height="220" rx="12" fill="#242a52" stroke="#3a4180"/>
+  <text x="418" y="856" class="t h">How a request flows (phone opens a website)</text>
+  <g>
+    <circle cx="430" cy="881" r="10" class="num"/><text x="430" y="885" class="numt" text-anchor="middle">1</text>
+    <text x="448" y="885" class="s">DHCP: phone joins Wi-Fi on the AP; the mini PC (dnsmasq on enp2s0) gives it .41, gateway .53, DNS .53</text>
+    <circle cx="430" cy="911" r="10" class="num"/><text x="430" y="915" class="numt" text-anchor="middle">2</text>
+    <text x="448" y="915" class="s">DNS: phone asks .53 (any other DNS server on port 53 is redirected to .53). AdGuard Home checks the</text>
+    <text x="448" y="931" class="s">device's rules: blocked app or category = refused, else answered from cache or upstream over DoH</text>
+    <circle cx="430" cy="957" r="10" class="num"/><text x="430" y="961" class="numt" text-anchor="middle">3</text>
+    <text x="448" y="961" class="s">Data: phone to AP to the mini PC's LAN port. nftables checks pause/block sets, ports, counts bytes</text>
+    <circle cx="430" cy="987" r="10" class="num"/><text x="430" y="991" class="numt" text-anchor="middle">4</text>
+    <text x="448" y="991" class="s">NAT: out of the WAN port as 192.168.100.2 to the ISP router, which NATs to the internet; replies return</text>
+    <text x="448" y="1007" class="s">the same way. Download and upload use different 2.5G ports, so neither direction slows the other</text>
+    <circle cx="430" cy="1033" r="10" class="num"/><text x="430" y="1037" class="numt" text-anchor="middle">5</text>
+    <text x="448" y="1037" class="s">Control: admin browser to https://.53 (Caddy, ff-web). Rule change: ff-web to ff-policyd to nftables + AdGuard</text>
+  </g>
+</svg>

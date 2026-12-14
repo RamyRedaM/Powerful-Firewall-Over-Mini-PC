@@ -1,0 +1,24 @@
+#!/bin/sh
+# Tune the mini PC's 2.5G ports at every boot (run by ff-nic-tune.service).
+#  * fq_codel queueing: keeps response times low when the line is busy
+#  * Energy Efficient Ethernet off (FF_DISABLE_EEE=1): RTL8125 and I225/I226 ports are known
+#    to drop the link or add latency spikes with EEE on, and a router saves almost no power with it
+#  * bigger receive / transmit rings where the driver allows, to absorb 2.5 Gbit/s bursts
+CONF=/etc/family-firewall/firewall.env
+[ -f "$CONF" ] && . "$CONF"
+PORTS="$FF_LAN_IF"
+[ "$FF_MODE" = gateway ] && PORTS="$PORTS $FF_WAN_IF"
+for IF in $PORTS; do
+  [ -e "/sys/class/net/$IF" ] || { echo "$IF not present"; continue; }
+  tc qdisc replace dev "$IF" root fq_codel 2>/dev/null && echo "$IF: fq_codel"
+  if [ "${FF_DISABLE_EEE:-1}" = 1 ] && command -v ethtool >/dev/null; then
+    ethtool --set-eee "$IF" eee off 2>/dev/null && echo "$IF: EEE off"
+  fi
+  if command -v ethtool >/dev/null; then
+    MAXRX=$(ethtool -g "$IF" 2>/dev/null | awk '/^Pre-set/{p=1} p&&/^RX:/{print $2; exit}')
+    MAXTX=$(ethtool -g "$IF" 2>/dev/null | awk '/^Pre-set/{p=1} p&&/^TX:/{print $2; exit}')
+    [ -n "$MAXRX" ] && [ "$MAXRX" != n/a ] && ethtool -G "$IF" rx "$MAXRX" 2>/dev/null && echo "$IF: rx ring $MAXRX"
+    [ -n "$MAXTX" ] && [ "$MAXTX" != n/a ] && ethtool -G "$IF" tx "$MAXTX" 2>/dev/null && echo "$IF: tx ring $MAXTX"
+  fi
+done
+exit 0

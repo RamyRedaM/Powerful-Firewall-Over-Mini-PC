@@ -1,0 +1,13 @@
+[Unit]
+Description=Family Firewall: tune the 2.5G network ports (fq_codel, EEE off, ring sizes)
+After=network-pre.target
+Before=network.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/family-firewall/scripts/ff-nic-tune
+
+[Install]
+WantedBy=multi-user.target

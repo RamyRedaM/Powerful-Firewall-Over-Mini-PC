@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="860" height="260" rx="14" fill="#1c2142"/>
+  <text x="24" y="34" fill="#e9ebf7" font-size="17" font-weight="700">Gateway mode (recommended): the mini PC sits between the internet and your Wi-Fi</text>
+  <g stroke="#3a4180" stroke-width="2" fill="#242a52">
+    <rect x="20" y="70" width="150" height="110" rx="10"/>
+    <rect x="230" y="70" width="210" height="110" rx="10" stroke="#f2b544"/>
+    <rect x="500" y="70" width="160" height="110" rx="10"/>
+    <rect x="720" y="70" width="120" height="110" rx="10"/>
+  </g>
+  <text x="95" y="100" fill="#e9ebf7" text-anchor="middle" font-weight="700">ISP router / ONT</text>
+  <text x="95" y="120" fill="#b0b5dc" text-anchor="middle" font-size="12">LAN moved to</text>
+  <text x="95" y="137" fill="#b0b5dc" text-anchor="middle" font-size="12">192.168.100.1/24</text>
+  <text x="95" y="154" fill="#b0b5dc" text-anchor="middle" font-size="12">its Wi-Fi OFF</text>
+  <text x="335" y="98" fill="#f2b544" text-anchor="middle" font-weight="700">Mini PC (Ryzen 5 3500U)</text>
+  <text x="335" y="118" fill="#b0b5dc" text-anchor="middle" font-size="12">WAN: 2.5G port 1 (enp1s0), DHCP</text>
+  <text x="335" y="136" fill="#b0b5dc" text-anchor="middle" font-size="12">LAN: 2.5G port 2 (enp2s0)</text>
+  <text x="335" y="154" fill="#b0b5dc" text-anchor="middle" font-size="12">192.168.1.53, DHCP + DNS filter</text>
+  <text x="335" y="171" fill="#b0b5dc" text-anchor="middle" font-size="12">firewall, NAT</text>
+  <text x="580" y="100" fill="#e9ebf7" text-anchor="middle" font-weight="700">Wi-Fi router / mesh</text>
+  <text x="580" y="120" fill="#b0b5dc" text-anchor="middle" font-size="12">in Access Point /</text>
+  <text x="580" y="137" fill="#b0b5dc" text-anchor="middle" font-size="12">bridge mode, DHCP off</text>
+  <text x="580" y="154" fill="#b0b5dc" text-anchor="middle" font-size="12">(or a switch)</text>
+  <text x="780" y="110" fill="#e9ebf7" text-anchor="middle" font-weight="700">Devices</text>
+  <text x="780" y="132" fill="#4cc9a6" text-anchor="middle" font-size="12">no way around</text>
+  <text x="780" y="148" fill="#4cc9a6" text-anchor="middle" font-size="12">the mini PC</text>
+  <g stroke="#b0b5dc" stroke-width="2"><line x1="170" y1="125" x2="230" y2="125"/><line x1="440" y1="125" x2="500" y2="125"/></g>
+  <text x="200" y="117" fill="#8389b8" text-anchor="middle" font-size="11">WAN</text>
+  <text x="470" y="117" fill="#8389b8" text-anchor="middle" font-size="11">LAN</text>
+  <line x1="660" y1="125" x2="720" y2="125" stroke="#b0b5dc" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="24" y="215" fill="#8389b8" font-size="12">Uses the mini PC's two built-in 2.5G ports: no adapter needed. Download and upload travel on different ports,</text>
+  <text x="24" y="233" fill="#8389b8" font-size="12">so the firewall is never the bottleneck on a 1 or 2.5 Gbit/s plan. Needs a router or mesh with Access Point mode.</text>
+</svg>

@@ -1,0 +1,131 @@
+{
+ "date": "2026-12-14 21:53",
+ "cpu": 2,
+ "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "mode": "single",
+ "port_mbps": 2500,
+ "runs": [
+  {
+   "mode": "single",
+   "isp_mbps": 1000,
+   "port_mbps": 2500,
+   "baseline": {
+    "down": 961.9,
+    "up": 962.3,
+    "both": 1841.9,
+    "latency_idle": {
+     "avg_ms": 0.077,
+     "p95_ms": 0.185,
+     "loss_pct": 0.0
+    },
+    "latency_loaded": {
+     "avg_ms": 4.427,
+     "p95_ms": 5.42,
+     "max_ms": 5.49,
+     "loss": 0.0
+    }
+   },
+   "through_minipc": {
+    "down": 960.6,
+    "up": 962.4,
+    "both": 1621.5,
+    "latency_idle": {
+     "avg_ms": 0.094,
+     "p95_ms": 0.137,
+     "loss_pct": 0.0
+    },
+    "latency_loaded": {
+     "avg_ms": 4.882,
+     "p95_ms": 5.24,
+     "max_ms": 5.46,
+     "loss": 0.0
+    },
+    "latency_to_minipc_idle": {
+     "avg_ms": 0.064,
+     "p95_ms": 0.079,
+     "loss_pct": 0.0
+    },
+    "iptv": [
+     {
+      "mbps": 25.0,
+      "loss_pct": 0,
+      "jitter_ms": 0.326
+     },
+     {
+      "mbps": 25.0,
+      "loss_pct": 0,
+      "jitter_ms": 0.261
+     }
+    ],
+    "counted_mb": 5530.1
+   }
+  },
+  {
+   "mode": "single",
+   "isp_mbps": 2500,
+   "port_mbps": 2500,
+   "baseline": {
+    "down": 2399.4,
+    "up": 2401.8,
+    "both": 4786.9,
+    "latency_idle": {
+     "avg_ms": 0.067,
+     "p95_ms": 0.085,
+     "loss_pct": 0.0
+    },
+    "latency_loaded": {
+     "avg_ms": 3.067,
+     "p95_ms": 3.34,
+     "max_ms": 3.36,
+     "loss": 0.0
+    }
+   },
+   "through_minipc": {
+    "down": 2396.5,
+    "up": 2395.8,
+    "both": 2400.8,
+    "latency_idle": {
+     "avg_ms": 0.083,
+     "p95_ms": 0.114,
+     "loss_pct": 0.0
+    },
+    "latency_loaded": {
+     "avg_ms": 10.491,
+     "p95_ms": 11.5,
+     "max_ms": 12.2,
+     "loss": 0.0
+    },
+    "latency_to_minipc_idle": {
+     "avg_ms": 0.065,
+     "p95_ms": 0.083,
+     "loss_pct": 0.0
+    },
+    "iptv": [
+     {
+      "mbps": 25.0,
+      "loss_pct": 0,
+      "jitter_ms": 0.202
+     },
+     {
+      "mbps": 25.0,
+      "loss_pct": 0,
+      "jitter_ms": 0.22
+     }
+    ],
+    "counted_mb": 12049.3
+   },
+   "dns": {
+    "uncached_median_ms": 20.0,
+    "cached_median_ms": 0.0,
+    "samples": 30,
+    "note": "Uncached includes a simulated 20 ms upstream resolver. dig reports whole milliseconds."
+   },
+   "forwarding_cost": {
+    "with_firewall_mbps": 13690.9,
+    "nat_only_mbps": 13884.4,
+    "overhead_pct": 1.4,
+    "note": "Single flow, unshaped, on the test machine's CPU (not the mini PC)."
+   }
+  }
+ ]
+}
