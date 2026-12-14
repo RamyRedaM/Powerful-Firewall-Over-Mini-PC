@@ -557,8 +557,9 @@ def del_user(uid: int, user=Depends(require_admin)):
         raise HTTPException(400, "You cannot delete your own account.")
     if db().one("SELECT COUNT(*) n FROM users WHERE role='admin' AND id<>?", (uid,))["n"] == 0:
         raise HTTPException(400, "Keep at least one administrator.")
+    gone = db().one("SELECT username, role FROM users WHERE id=?", (uid,))
     db().x("DELETE FROM users WHERE id=?", (uid,))
-    db().audit(user["username"], user["ip"], "user.delete", str(uid))
+    db().audit(user["username"], user["ip"], "user.delete", gone["username"] if gone else str(uid), old=gone)
     return {"ok": True}
 
 

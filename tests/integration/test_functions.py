@@ -167,6 +167,8 @@ def test_events_settings_users_backup_system(c):
     r = c.post("/api/system/rollback")
     assert r.status_code in (200, 503)
     assert {"user.delete", "backup.save"} <= set(audit_actions(c))
+    entries = ok(c.get("/api/audit"))["entries"]
+    assert any(a["action"] == "user.delete" and a["target"] == "audit.viewer" for a in entries)
 
 
 def test_two_step_sign_in(c):
