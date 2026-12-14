@@ -1,45 +1,162 @@
+<div align="center">
+
+<img src="frontend/img/shield.svg" width="80" alt="">
+
 # Mini PC Family Firewall
 
-A family network firewall for an **x86-64 mini PC with two 2.5 Gigabit Ethernet ports**, built and documented for the **origimagic C4 Air** (AMD Ryzen 5 3500U, 8 GB DDR4, 256 GB SSD, dual 2.5G LAN). It sits between your internet connection and your Wi-Fi, so every device in your home passes through it, and lets you, from a web dashboard:
+**Whole-home parental controls, ad blocking and network visibility on a small x86 box that you own.**<br>
+No cloud account, no subscription, nothing to install on the children's devices.
 
-- see every device on the network, who it belongs to, and how much it uses
-- pause the internet for any device right now, or on a schedule (bedtime, homework time, school nights)
-- block apps and services (TikTok, Roblox, YouTube, Steam and more) per device or per group
-- filter content categories (adult, gambling, social media, games, streaming, dating) and force Safe Search
-- block ads, trackers and smart-TV telemetry for the whole house with the block lists from the **EspHOLE** and **Smart PieHOLE** projects ([blocklists/](blocklists/README.md))
-- watch live and historical traffic, DNS statistics, alerts and reports
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Debian%2013%20%7C%20Ubuntu%2024.04%20(amd64)-informational)
+![Network](https://img.shields.io/badge/network-2%20%C3%97%202.5%20GbE-success)
+![Tests](https://img.shields.io/badge/tests-96%20passing-brightgreen)
 
-A monitor on the mini PC (HDMI, DisplayPort or USB-C) shows a live health board: internet status, bandwidth, devices online, blocked lookups, CPU, temperature and the state of each service. The full dashboard is only available when you sign in from a browser on your home network.
+[Quick start](#4-quick-start) &nbsp;·&nbsp; [Installation guide](#6-installation-guide) &nbsp;·&nbsp; [Dashboard setup](#7-first-time-setup-in-the-dashboard) &nbsp;·&nbsp; [FAQ](#12-faq) &nbsp;·&nbsp; [Troubleshooting](#11-troubleshooting-and-recovery)
 
-This is the mini PC edition of [powerful-firewall-Over-Raspberry-pie-5](https://github.com/RamyRedaM/powerful-firewall-Over-Raspberry-pie-5). The dashboard, policy engine and firewall daemon are the same; the hardware layer, installer, network handling and defaults are rebuilt for the mini PC. What changed: [Coming from the Raspberry Pi edition](#15-coming-from-the-raspberry-pi-edition).
+</div>
 
 ![Overview dashboard](docs/images/02-overview.png)
 
-> Screenshots come from the built-in demo mode (simulated household data). Your dashboard shows your real devices.
+<sub>Screenshots come from the built-in demo mode (simulated household). Your dashboard shows your real devices.</sub>
+
+## Why this firewall
+
+The mini PC sits between your internet connection and your Wi-Fi, so **every device in the home passes through it**: phones, tablets, laptops, TVs and game consoles, with nothing to install on them. From one web dashboard you can:
+
+| | |
+|---|---|
+| **See everything** | Every device on the network, who it belongs to, whether it is online, and how much it uses |
+| **Pause and schedule** | Stop the internet for one device, a child or the whole house right now, or on a schedule (bedtime, homework time, school nights) |
+| **Block apps and games** | TikTok, Roblox, Fortnite, YouTube, Steam and more, per device or per group, each with an honest confidence level |
+| **Filter content** | Adult, gambling, social media, games, streaming and dating categories, plus enforced Safe Search |
+| **Block ads and trackers** | 10 curated block lists (HaGeZi, StevenBlack, AdAway and more) for the whole house, including smart-TV telemetry, from the [EspHOLE](https://github.com/RamyRedaM/EspHOLE-using-ESP32-only) and [Smart PieHOLE](https://github.com/RamyRedaM/Adaptive-Smart-PieHOLE-with-Full-Admin-control) projects |
+| **Understand the traffic** | Live and historical bandwidth, DNS statistics, busy hours, alerts and exportable reports |
+| **Stay in control** | A live status screen on the mini PC's monitor, an emergency lockdown switch, automatic backups, and one-command recovery |
+
+### At a glance
+
+| | |
+|---|---|
+| **Reference hardware** | origimagic C4 Air: AMD Ryzen 5 3500U, 8 GB DDR4, 256 GB SSD, 2 x 2.5 GbE. Other x86-64 mini PCs with two Ethernet ports should work ([docs/hardware.md](docs/hardware.md)) |
+| **Operating system** | Debian 13 (recommended), Debian 12 or Ubuntu Server 24.04 LTS, 64-bit (amd64) |
+| **Two setups** | Gateway mode (both ports, recommended) or single-port mode ([which one?](#which-setup-is-right-for-your-home)) |
+| **Speed** | No measurable slowdown on 1 and 2.5 Gbit/s lines in gateway mode ([details](#will-it-slow-the-internet-down)) |
+| **Installation time** | About 2 hours the first time. The internet is off for only 5 to 10 minutes |
+| **Managed from** | Any browser on your home network: phone, tablet or computer |
+| **Privacy** | Everything runs on the mini PC. No HTTPS decryption, no page contents recorded |
+| **License** | GPL-3.0, free and open source |
 
 ---
 
 ## Contents
 
-1. [How it works](#1-how-it-works)
-2. [Downloads and shopping list](#2-downloads-and-shopping-list)
-3. [Step-by-step installation](#3-step-by-step-installation)
-4. [Step-by-step setup in the dashboard](#4-step-by-step-setup-in-the-dashboard)
-5. [Running it day to day](#5-running-it-day-to-day)
-6. [Dashboard tour](#6-dashboard-tour)
-7. [The status screen](#7-the-status-screen)
+**Discover**
+
+1. [Features](#1-features)
+2. [How it works](#2-how-it-works)
+3. [What it can and cannot do](#3-what-it-can-and-cannot-do)
+
+**Install**
+
+4. [Quick start (experienced users)](#4-quick-start)
+5. [What you need](#5-what-you-need)
+6. [Installation guide (step by step, for beginners)](#6-installation-guide)
+7. [First-time setup in the dashboard](#7-first-time-setup-in-the-dashboard)
+
+**Use and maintain**
+
 8. [Everyday tasks](#8-everyday-tasks)
-9. [What it can and cannot do](#9-what-it-can-and-cannot-do)
-10. [Recovery and troubleshooting](#10-recovery-and-troubleshooting)
-11. [Try it on any PC (demo mode)](#11-try-it-on-any-pc-demo-mode)
-12. [Tests and performance](#12-tests-and-performance)
-13. [Upgrade, backup, uninstall](#13-upgrade-backup-uninstall)
-14. [Repository layout](#14-repository-layout)
-15. [Coming from the Raspberry Pi edition](#15-coming-from-the-raspberry-pi-edition)
+9. [Commands and file locations](#9-commands-and-file-locations)
+10. [Upgrade, backup and uninstall](#10-upgrade-backup-and-uninstall)
+11. [Troubleshooting and recovery](#11-troubleshooting-and-recovery)
+12. [FAQ](#12-faq)
+
+**Develop**
+
+13. [For developers](#13-for-developers)
+14. [Contributing and support](#14-contributing-and-support)
+
+[License](#license)
 
 ---
 
-## 1. How it works
+## 1. Features
+
+A guided tour of the dashboard. Every page works on a phone as well as on a computer.
+
+### Overview
+Status band (internet, live bandwidth, data used today, DNS blocks, restricted devices), the **household board** with every person's devices and their live state, upcoming schedule changes, alerts and mini PC health. Tap **Pause** on any tile.
+
+### Devices
+Search, filter (online, restricted, unconfirmed) and sort every device. Export to CSV.
+
+![Devices](docs/images/03-devices.png)
+
+### Internet access
+Quick pause per device, active pauses and exceptions with countdown, recurring internet rules, and **Emergency lockdown** (everything offline except protected admin devices).
+
+![Internet access](docs/images/05-internet-access.png)
+
+Pausing asks how long (15 minutes to 4 hours, or until a time) and confirms when it ends:
+
+![Pause dialog](docs/images/16-pause-dialog.png)
+
+### App / service control
+Each service profile shows **how it is enforced** (DNS service list, ports), a **confidence level** and known **side effects**. Profiles are editable, and you can add your own.
+
+![App control](docs/images/06-app-control.png)
+
+Creating a rule: pick device or group, what to block, when (always or a schedule), priority and an optional end date.
+
+![Rule editor](docs/images/15-rule-editor.png)
+
+### Content filtering
+Category rules, the method and source behind each category, Safe Search, custom categories and per-device or per-group allow and block lists (for example, always allow `khanacademy.org` for Children). The **Ad and tracker block lists** panel switches the EspHOLE / Smart PieHOLE lists on and off and shows their rule counts.
+
+![Content filtering](docs/images/07-content-filtering.png)
+
+### Schedules
+Weekly windows shown as a 7 x 24 grid. Overnight windows (21:00 to 07:00), several windows per day, start and end dates, and holidays.
+
+![Schedules](docs/images/08-schedules.png)
+
+### Traffic analytics
+Totals for today, 7 and 30 days, usage over time, live bandwidth, per-device usage and share, busy hours heatmap, top requested and blocked domains.
+
+![Traffic](docs/images/09-traffic.png)
+
+### Alerts & events, Reports, System health
+
+| | |
+|---|---|
+| ![Alerts](docs/images/10-alerts.png) | ![Reports](docs/images/11-reports.png) |
+
+Alerts cover new or unknown devices, address conflicts, internet down/up, DNS or DHCP down, firewall apply failures, scheduler problems, low disk, high CPU temperature, **a 2.5G port linking below 1 Gbit/s** (bad cable) and IPv6 bypass risk. The admin activity log records every change with who, when, from where, old and new values. Reports export to CSV and JSON.
+
+**System health** shows each service, the firewall rule counters, the mini PC's CPU, memory, SSD, CPU temperature and clock, and both ports (LAN and WAN) with their link speed.
+
+![System health](docs/images/13-system-health.png)
+
+### Works on phones
+
+![Mobile](docs/images/17-mobile-overview.png)
+
+### Status screen on the mini PC
+
+The installer sets up a full-screen health board on the mini PC's monitor (no sign-in, read-only, served only to the mini PC itself). It shows internet status and uptime, live download and upload, devices online, devices paused, blocked lookups, data used today, CPU, temperature, SSD and RAM, and the state of the firewall, DNS filter and DHCP.
+
+| 1024 x 600 | 800 x 480 |
+|---|---|
+| ![Kiosk 1024x600](docs/images/18-kiosk-1024x600.png) | ![Kiosk 800x480](docs/images/18-kiosk-800x480.png) |
+
+**Monitors:** any HDMI or DisplayPort monitor, a USB-C monitor (DisplayPort Alt Mode, one cable), or a small 5 to 10 inch panel with an HDMI input. DisplayLink USB monitors are not supported. Resolution, rotation and the text-mode alternative: [docs/kiosk-screen.md](docs/kiosk-screen.md).
+
+Paused device names are hidden on the screen by default (privacy); turn them on in **Settings**.
+
+---
+
+## 2. How it works
 
 ### Detailed schematic
 
@@ -61,7 +178,7 @@ The mini PC uses **both 2.5G ports**: one faces the internet (WAN), the other fa
 
 - No extra hardware: the two ports are built in.
 - Full speed: download and upload travel on different ports, each 2.5 Gbit/s full duplex, so the firewall is not the bottleneck on a 1 Gbit/s or 2.5 Gbit/s plan, even with both directions busy.
-- If your ISP router stays in front (usual in the UAE), its LAN moves to a different subnet (for example 192.168.100.0/24) and its own Wi-Fi is switched off.
+- If your ISP router stays in front (usual with fibre and cable providers), its LAN moves to a different subnet (for example 192.168.100.0/24) and its own Wi-Fi is switched off.
 
 ### Single-port mode (when your Wi-Fi router has no Access Point mode)
 
@@ -99,11 +216,55 @@ No. In a 12-device simulation (3 laptops, 3 iPads, 4 phones, 2 IPTV boxes) with 
 
 ---
 
-## 2. Downloads and shopping list
+## 3. What it can and cannot do
+
+Read [docs/limitations.md](docs/limitations.md). Short version:
+
+| Feature | Enforcement | How |
+|---|---|---|
+| Pause / schedule a device's whole internet | **Full** (gateway mode), **strong** (single-port) | Firewall drops the device's IPv4 traffic by IP and MAC; IPv6 forwarding is dropped |
+| Content categories | **Partial** | DNS: domain names only, not page contents |
+| App / service blocking | **Partial** | DNS service lists + some ports. The app still opens; it cannot reach its servers. Shown with a confidence level |
+| Encrypted DNS bypass | **Mostly closed** | Plain DNS redirected to the mini PC, DoT/DoQ (port 853) blocked, known DoH resolvers on a block list |
+| VPNs, proxies, iCloud Private Relay | **Limited** | Known endpoints blocked by list and standard VPN ports; VPNs on port 443 cannot be reliably detected |
+| Devices on mobile data or another network | **None** | Not passing through the mini PC |
+| Per-device identity | **Good with reservations** | MAC + DHCP reservation + your confirmation; private MACs flagged |
+
+The firewall does **not** decrypt HTTPS and does not capture page contents.
+
+---
+
+## 4. Quick start
+
+For people comfortable with Linux and their router's admin page. **Everyone else: skip to the [installation guide](#6-installation-guide)**, which explains every screen.
+
+On a fresh **Debian 13 amd64** minimal install (no desktop, SSH server ticked), with one port cabled to your current router:
+
+```bash
+sudo apt install -y git
+git clone https://github.com/RamyRedaM/Powerful-Firewall-Over-Mini-PC.git minipc-family-firewall
+cd minipc-family-firewall
+sudo ./installer/preflight.sh      # read-only checks: ports, firmware, DNS, internet
+sudo ./installer/install.sh        # phase 1: installs everything, your network is NOT changed
+sudo reboot
+```
+
+Then, **at the mini PC's own keyboard and screen**, run the guided switch-over:
+
+```bash
+cd ~/minipc-family-firewall
+sudo ff-cutover                    # checklist; then: blink, ip, (move one cable), ff-confirm-network, dhcp
+```
+
+The network change rolls itself back after 5 minutes unless you confirm it. When it is done, open **https://192.168.1.53** from any device at home and sign in with `admin` / `Firewall` (you must change it straight away). Continue with [first-time setup](#7-first-time-setup-in-the-dashboard).
+
+---
+
+## 5. What you need
 
 Everything you need, in the order you need it. Nothing else has to be downloaded by hand: the installer fetches the rest.
 
-### 2.1 Hardware checklist
+### 5.1 Hardware checklist
 
 | # | Item | Needed for | Notes |
 |---|---|---|---|
@@ -119,7 +280,7 @@ Everything you need, in the order you need it. Nothing else has to be downloaded
 
 Also have at hand: your **ISP router's admin address and password** (often printed on its label).
 
-### 2.2 Files to download on your laptop (before you start)
+### 5.2 Files to download on your laptop (before you start)
 
 | # | What | Where to get it | Why |
 |---|---|---|---|
@@ -130,7 +291,7 @@ Also have at hand: your **ISP router's admin address and password** (often print
 
 Alternative OS: **Ubuntu Server 24.04 LTS** (amd64) from https://ubuntu.com/download/server also works; the graphical status screen then falls back to the text version.
 
-### 2.3 Downloaded on the mini PC (by you, then by the installer)
+### 5.3 Downloaded on the mini PC (by you, then by the installer)
 
 The mini PC needs internet access during installation. In Step 6 you download **this project** onto the mini PC with `git clone` (or download the ZIP from GitHub: green **Code** button > **Download ZIP**). The installer then fetches everything else automatically:
 
@@ -147,11 +308,11 @@ Chart.js, the dashboard font and the block-list catalog (`blocklists/`: list sou
 
 ---
 
-## 3. Step-by-step installation
+## 6. Installation guide
 
 This guide assumes **no Linux or networking experience**. Every step says *why* you do it, *exactly* what to do, what you *should see*, and what to do *if it goes wrong*. Read a step to the end before you start it.
 
-### 3.0 Before you start
+### 6.0 Before you start
 
 #### How long it takes
 
@@ -170,7 +331,7 @@ Answer one question: **where does your Wi-Fi come from today?**
 | Your home today | Use | What you need |
 |---|---|---|
 | The ISP router **and** a separate Wi-Fi router or mesh system (Deco, Eero, Orbi, ASUS, TP-Link...) | **Gateway mode** (recommended) | Your Wi-Fi router or mesh must have an **"Access Point"** (also called "AP" or "bridge") mode. Almost all do: search the internet for "*your model* access point mode" |
-| **Only** the ISP router (it gives Wi-Fi to the whole house) | **Single-port mode**, or buy a Wi-Fi access point / mesh and use gateway mode | Single-port works with what you have, but a tech-savvy child can get around it (see [section 1](#1-how-it-works)) |
+| **Only** the ISP router (it gives Wi-Fi to the whole house) | **Single-port mode**, or buy a Wi-Fi access point / mesh and use gateway mode | Single-port works with what you have, but a tech-savvy child can get around it (see [section 2](#2-how-it-works)) |
 
 Write down your choice: you will be asked for it in Step 8.
 
@@ -178,7 +339,7 @@ Write down your choice: you will be asked for it in Step 8.
 
 | Word | What it means here |
 |---|---|
-| **ISP router** | The box your internet company (for example e& or du) installed. It connects your home to the internet |
+| **ISP router** | The box your internet company (for example e&, du, BT, Orange or Comcast) installed. It connects your home to the internet |
 | **Wi-Fi router / mesh** | A second box (or set of boxes) that makes the Wi-Fi in your home, if you have one |
 | **Access Point (AP) mode** | A setting on a Wi-Fi router that makes it *only* provide Wi-Fi, and leave the "router" job (handing out addresses, deciding the way to the internet) to another device: here, the mini PC |
 | **WAN port** | The mini PC's network port that faces the **internet** (cabled to the ISP router) |
@@ -200,7 +361,7 @@ Write down your choice: you will be asked for it in Step 8.
 - **Press Enter** after each command and wait until the prompt (the line ending in `$`) comes back before the next one.
 - **Passwords are invisible.** When a command asks for a password, nothing appears on the screen while you type, not even dots. Type it and press Enter.
 - **Upper and lower case matter.** `YES` is not `yes`.
-- **Something looks wrong?** Do not keep going. Read "If it goes wrong" for that step, or [3.12 Common problems](#312-common-problems-during-installation).
+- **Something looks wrong?** Do not keep going. Read "If it goes wrong" for that step, or [6.12 Common problems](#612-common-problems-during-installation).
 
 ---
 
@@ -208,7 +369,7 @@ Write down your choice: you will be asked for it in Step 8.
 
 **Why:** you need the Debian installer on your laptop. Checking it makes sure the download is complete and genuine.
 
-1. Download everything listed in [2.2 Files to download](#22-files-to-download-on-your-laptop-before-you-start): the **Debian 13 netinst ISO for amd64**, its **`SHA256SUMS`** file, and **balenaEtcher** (or Rufus).
+1. Download everything listed in [5.2 Files to download](#52-files-to-download-on-your-laptop-before-you-start): the **Debian 13 netinst ISO for amd64**, its **`SHA256SUMS`** file, and **balenaEtcher** (or Rufus).
 2. Open a terminal in your Downloads folder:
    - Windows: open the Downloads folder in File Explorer, right-click an empty area, choose **Open in Terminal**.
    - macOS: open Terminal and type `cd ~/Downloads` then Enter.
@@ -265,7 +426,7 @@ Write down your choice: you will be asked for it in Step 8.
 | Screen | What to do |
 |---|---|
 | Select a language | English (or your language) |
-| Select your location | other > Asia > United Arab Emirates (or your country) |
+| Select your location | your country (choose **other** if it is not listed, then your continent and country) |
 | Configure locales | United States - en_US.UTF-8 |
 | Configure the keyboard | American English (or your keyboard) |
 | Detect network hardware / "missing firmware" | If it asks about **Wi-Fi** firmware (names like `iwlwifi`): choose **No** and continue: the firewall does not use Wi-Fi. If it asks about **Ethernet** firmware (`rtl_nic`), choose **Yes** |
@@ -274,7 +435,7 @@ Write down your choice: you will be asked for it in Step 8.
 | Domain name | leave **empty** |
 | Root password (twice) | leave **both empty** and continue. This makes your own user the administrator (sudo) |
 | Full name for the new user | your name |
-| Username for your account | a short lowercase name, for example `ramy`. **Write it down** |
+| Username for your account | a short lowercase name, for example `alex`. **Write it down** |
 | Password (twice) | a strong password. **Write it down.** This is your Linux login (separate from the dashboard password) |
 | Configure the clock | your time zone (Debian may ask for the region first) |
 | Partitioning method | **Guided - use entire disk** |
@@ -291,7 +452,7 @@ Write down your choice: you will be asked for it in Step 8.
 | Installation complete | **remove the USB stick**, then click **Continue** |
 
 6. The mini PC restarts into a black screen with white text ending in `firewall login:`.
-7. Type your **username**, Enter, your **password** (invisible), Enter. You now see a prompt like `ramy@firewall:~$`.
+7. Type your **username**, Enter, your **password** (invisible), Enter. You now see a prompt like `alex@firewall:~$`.
 8. Find the mini PC's current address:
 
    ```bash
@@ -310,14 +471,14 @@ Write down your choice: you will be asked for it in Step 8.
 
 **Why:** typing (pasting) commands from your laptop is easier than typing on the mini PC. Updating installs the latest security fixes.
 
-1. On your laptop, which must be on the **same home network** (your normal Wi-Fi), open a terminal and connect. Replace `ramy` with your username and the address with the one from Step 4:
+1. On your laptop, which must be on the **same home network** (your normal Wi-Fi), open a terminal and connect. Replace `alex` with your username and the address with the one from Step 4:
 
    ```bash
-   ssh ramy@192.168.1.40
+   ssh alex@192.168.1.40
    ```
 
 2. The first time it asks `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Type `yes` and press Enter.
-3. Type your Linux password (invisible) and press Enter. The prompt changes to `ramy@firewall:~$`: **every command you type now runs on the mini PC.**
+3. Type your Linux password (invisible) and press Enter. The prompt changes to `alex@firewall:~$`: **every command you type now runs on the mini PC.**
 4. Update the system:
 
    ```bash
@@ -336,7 +497,7 @@ Write down your choice: you will be asked for it in Step 8.
 **If it goes wrong:**
 - `Connection timed out` / `No route to host`: the laptop is on a different network (for example a guest Wi-Fi), or the address changed. Check `hostname -I` again on the mini PC.
 - `Permission denied`: wrong username or password (case matters). Try again.
-- `ramy is not in the sudoers file`: you set a root password in Step 4. Fix: type `su -`, enter the **root** password, type `usermod -aG sudo ramy` (your username), `exit`, then log out (`exit`) and SSH in again.
+- `alex is not in the sudoers file`: you set a root password in Step 4. Fix: type `su -`, enter the **root** password, type `usermod -aG sudo alex` (your username), `exit`, then log out (`exit`) and SSH in again.
 - `E: Unable to locate package` or `Could not resolve`: the mini PC has no internet. Check its cable.
 
 > You can also do every step directly on the mini PC's keyboard and monitor instead of SSH. Then you must type every command.
@@ -433,13 +594,13 @@ The installer asks a few questions. The **suggested answer is in [brackets]: pre
 
 | Question | What it means | What to answer |
 |---|---|---|
-| Topology | The setup you chose in [3.0](#which-setup-is-right-for-your-home) | Enter for `gateway`, or type `single` |
+| Topology | The setup you chose in [6.0](#which-setup-is-right-for-your-home) | Enter for `gateway`, or type `single` |
 | WAN interface | The port that faces the internet | **Enter.** The installer suggests the port that is cabled to your router now: that cable simply stays where it is |
 | LAN interface | The port that will go to your Wi-Fi | **Enter** (the other port) |
 | Static IP for the mini PC | Its permanent address, where you open the dashboard | **Enter** (`192.168.1.53`) |
 | LAN subnet, DHCP pool start / end | The range of addresses for your devices | **Enter** for each |
 | Your ISP router's IP address (single-port mode only) | Where the mini PC sends internet traffic | **Enter** (the installer detects it, usually `192.168.1.1`) |
-| Timezone | Used by bedtime schedules | **Enter** if correct, otherwise type it, for example `Asia/Dubai` |
+| Timezone | Used by bedtime schedules | **Enter** if correct, otherwise type it, for example `Europe/London`, `America/New_York` or `Asia/Dubai` |
 | If rules fail to load at boot | What happens if the firewall rules cannot load after a restart | **Enter** for `closed` (safest for children: their devices stay offline until fixed). Type `open` if the internet must never stop |
 | Status screen | Show a live status board on a monitor connected to the mini PC | `yes` if a monitor stays connected, otherwise `no` |
 
@@ -562,7 +723,7 @@ sudo ff-cutover
 
 1. On each phone, tablet and laptop, turn Wi-Fi **off and on again**. TVs, game consoles and IPTV boxes: switch them off and on.
 2. On one phone, open the Wi-Fi details of your network (iPhone: Settings > Wi-Fi > tap the (i) next to the network; Android: Settings > Wi-Fi > tap the network). **Router** (or Gateway) and **DNS** should both show **192.168.1.53**.
-3. Open a website: it loads. Open https://192.168.1.53: the dashboard sign-in page appears (accept the certificate warning, see [4.1](#41-open-the-dashboard-and-sign-in)).
+3. Open a website: it loads. Open https://192.168.1.53: the dashboard sign-in page appears (accept the certificate warning, see [7.1](#71-open-the-dashboard-and-sign-in)).
 4. At the mini PC:
 
    ```bash
@@ -590,7 +751,7 @@ sudo ff-cutover
    **You should see** every service `active`, "Firewall table: loaded", and a number of DHCP leases that grows as devices reconnect.
 5. The status screen on the mini PC's monitor shows **Internet online** with green Firewall, DNS filter and DHCP dots.
 
-**The installation is finished.** Continue with [section 4](#4-step-by-step-setup-in-the-dashboard) to set up the family's rules.
+**The installation is finished.** Continue with [section 7](#7-first-time-setup-in-the-dashboard) to set up the family's rules.
 
 **Undo everything at any time** (for example if something important does not work and you need the internet back now):
 - Gateway mode: move the Wi-Fi router / mesh cable back from the mini PC's LAN port to the ISP router, switch the Wi-Fi router back to **router** mode (or turn the ISP router's Wi-Fi back on), then at the mini PC `sudo ff-cutover undo-dhcp`.
@@ -598,7 +759,7 @@ sudo ff-cutover
 
 Full details: [docs/network-topology.md](docs/network-topology.md).
 
-### 3.12 Common problems during installation
+### 6.12 Common problems during installation
 
 | Problem | Most likely cause | Fix |
 |---|---|---|
@@ -616,11 +777,11 @@ Still stuck: [docs/recovery.md](docs/recovery.md) has every recovery command. Th
 
 ---
 
-## 4. Step-by-step setup in the dashboard
+## 7. First-time setup in the dashboard
 
 Do these once, in this order. Every step shows the screen you will see.
 
-### 4.1 Open the dashboard and sign in
+### 7.1 Open the dashboard and sign in
 
 On a phone or computer **connected to your home Wi-Fi**, open **https://192.168.1.53**.
 
@@ -634,7 +795,7 @@ Sign in with:
 
 ![Sign in](docs/images/01-login.png)
 
-### 4.2 Change the password (do this first)
+### 7.2 Change the password (do this first)
 
 The dashboard opens **Settings** and shows a banner on every page until you do this. Because the default password is published in this README, **nothing else can be saved until it is changed** (you can still look around). Fill in the current password (`Firewall`), then a new one with at least 10 characters and three of: lowercase, uppercase, digits, symbols. Click **Change password**.
 
@@ -644,7 +805,7 @@ Optional, recommended: in the same page, **Two-step sign-in > Set up two-step si
 
 ![Settings](docs/images/12-settings.png)
 
-### 4.3 Protect your own devices
+### 7.3 Protect your own devices
 
 1. Click **Devices** in the left menu. Every device that reconnected in Step 11 is listed.
 2. Click **your own phone**, tick **Protected admin device**, click **Save identity**. Repeat for your laptop.
@@ -653,14 +814,14 @@ Protected devices can never be paused or filtered, so you cannot lock yourself o
 
 ![Devices](docs/images/03-devices.png)
 
-### 4.4 Add the people in your family
+### 7.4 Add the people in your family
 
 1. Click **People & groups** > **Add person**.
 2. Type a name (for example `Omar`), pick a colour, click **Save**. Repeat for each family member.
 
 ![Add person](docs/images/20-add-person.png)
 
-### 4.5 Give every device a name, an owner and a group
+### 7.5 Give every device a name, an owner and a group
 
 1. Still on **People & groups**, scroll to **Assign devices**.
 2. For each device pick the **person** and the **group**: *Children*, *Adults*, *Guests* or *IoT*. Changes save straight away.
@@ -668,7 +829,7 @@ Protected devices can never be paused or filtered, so you cannot lock yourself o
 
 ![People and groups](docs/images/14-people-groups.png)
 
-### 4.6 Reserve an address for each child's device
+### 7.6 Reserve an address for each child's device
 
 1. **Devices** > click the device > **Reserve an address** > keep the suggested address > **Reserve**.
 2. On the child's phone, turn off the **private Wi-Fi address** for your network so it keeps one identity (iPhone: Settings > Wi-Fi > (i) > Private Wi-Fi Address: Off; Android: Wi-Fi > network > Privacy > Use device MAC). If the device then shows up twice, open the old entry and use **Merge into another record**.
@@ -679,11 +840,11 @@ The device page then shows the **Effective policy**: what applies right now and 
 
 ![Device detail](docs/images/04-device-detail.png)
 
-### 4.7 Decide what happens with unknown devices
+### 7.7 Decide what happens with unknown devices
 
 **Settings > Rules and protection > New devices that nobody has confirmed**: *Allow internet, alert me* (default) or *Block internet until I confirm them*. Click **Save**.
 
-### 4.8 Create your first schedule (for example, bedtime)
+### 7.8 Create your first schedule (for example, bedtime)
 
 1. **Schedules** > **New schedule**.
 2. Name `Bedtime`. Under **Time windows** click the days (Sun to Thu), set **From** 21:00 and **To** 07:00 (overnight windows are fine). **Save**.
@@ -692,14 +853,14 @@ The device page then shows the **Effective policy**: what applies right now and 
 
 A schedule does nothing on its own; the next step uses it.
 
-### 4.9 Create an internet rule that uses the schedule
+### 7.9 Create an internet rule that uses the schedule
 
 1. **Internet access** > **New internet rule**.
 2. Rule name `Kids bedtime`. **Applies to**: *A group* > *Children*. **What it does**: *Block internet*. **When**: *Bedtime*. Click **Create rule**.
 
 ![New internet rule](docs/images/22-internet-rule.png)
 
-### 4.10 Filter content
+### 7.10 Filter content
 
 1. **Content filtering** > **New content rule**.
 2. **Applies to**: *Whole network* (or *A group* > *Children*). Tick **Adult content**, **Malware and phishing**, **Gambling**. **When**: *Always*. Click **Create rule**.
@@ -707,44 +868,44 @@ A schedule does nothing on its own; the next step uses it.
 
 ![New content rule](docs/images/23-content-rule.png)
 
-### 4.11 Check the ad and tracker block lists
+### 7.11 Check the ad and tracker block lists
 
-The lists from your EspHOLE and Smart PieHOLE ad blockers are loaded during installation and block ads and trackers for **every** device, children and adults alike.
+The lists from the EspHOLE and Smart PieHOLE ad blockers are loaded during installation and block ads and trackers for **every** device, children and adults alike.
 
 1. **Content filtering** > scroll to **Ad and tracker block lists**.
 2. Each list shows where it came from, how many domains it blocks and when it was last refreshed (every 24 hours). The total at the top should be several hundred thousand rules.
 3. If something stops working (for example YouTube videos on one TV), switch **YouTube ad servers** off with its checkbox; the change applies within seconds. **Update lists now** downloads every list again.
-4. **Never blocked by these lists** shows the allowlist (WhatsApp, Microsoft sign-in, UAE PASS, banks and ISPs). Your own app and domain rules still win for a child's device.
+4. **Never blocked by these lists** shows the allowlist (WhatsApp, Microsoft sign-in, government sign-in services, banks and internet providers). Your own app and domain rules still win for a child's device.
 
 ![Ad and tracker block lists](docs/images/27-blocklists.png)
 
-### 4.12 Block apps and games (optional)
+### 7.12 Block apps and games (optional)
 
 1. **App / service control** > **New app rule**.
 2. Pick the device or group, tick the apps (for example *Roblox*, *Fortnite*, *TikTok*), choose **When** (always or a schedule), click **Create rule**. Each app shows how it is blocked and how reliable that is.
 
 ![App rule editor](docs/images/15-rule-editor.png)
 
-### 4.13 Try a pause, then resume
+### 7.13 Try a pause, then resume
 
 1. **Overview** (or **Internet access**) > **Pause** on a child's device > pick *15 min* > **Pause now**.
 2. On that device, a website no longer loads. Click **Resume** and it works again.
 
 ![Pause dialog](docs/images/16-pause-dialog.png)
 
-### 4.14 Know where the emergency switch is
+### 7.14 Know where the emergency switch is
 
 **Internet access** > **Turn lockdown on** takes every device offline except protected admin devices. It asks for confirmation first. Click **Turn lockdown off** to end it.
 
 ![Lockdown confirmation](docs/images/24-lockdown-confirm.png)
 
-### 4.15 Add a second account (optional)
+### 7.15 Add a second account (optional)
 
 **Settings > Users > Add user**: a *Viewer* can see dashboards but cannot change rules; an *Admin* can do everything.
 
 ![Add user](docs/images/25-add-user.png)
 
-### 4.16 Check system health
+### 7.16 Check system health
 
 **System health** should show every service **OK**, both ports **up** with their speed (2.5 Gb/s to a 2.5G device, 1 Gb/s to a Gigabit router), and a normal CPU temperature.
 
@@ -756,7 +917,25 @@ Setup is complete. The **Overview** page is now your home screen:
 
 ---
 
-## 5. Running it day to day
+## 8. Everyday tasks
+
+| I want to... | Do this |
+|---|---|
+| Stop a device's internet for dinner | Overview > tile > **Pause** > 45 min |
+| Give one more hour tonight | Device page > **Allow for a while** > 1 h |
+| Bedtime every night | Schedules > New schedule "Bedtime" (Sun to Thu 21:00 to 07:00) > Internet access > New internet rule > group Children, Block internet, When: Bedtime |
+| No games on school nights | App / service control > New app rule > Block Roblox, Fortnite, PlayStation... > When: a Mon to Thu schedule |
+| Block adult content for everyone | Content filtering > New content rule > Whole network > Adult content, Malware, Gambling |
+| Unblock a school site | Content filtering > Add domain > Always allow > group Children |
+| Take everything offline now | Internet access > **Turn lockdown on** |
+| Add a viewer account for your partner | Settings > Users > Add user (viewer or admin) |
+| ISP TV box stops working after cutover | Gateway mode: cable the TV box straight to the ISP router. Single-port mode: Devices > the TV box > tick **Send directly to the router** > Save, then restart the box |
+
+Rules are evaluated in this order: **protected admin device** > **emergency lockdown** > **device** rules > **group** rules > **whole network** rules > unknown-device default. Inside one level, a temporary pause or exception beats a rule; among rules, higher priority wins and at equal priority **block beats allow**.
+
+---
+
+## 9. Commands and file locations
 
 The firewall starts by itself at power-on; nothing has to be started by hand. These are the commands for checking and maintaining it (on the mini PC's keyboard, or `ssh youruser@192.168.1.53`).
 
@@ -803,118 +982,22 @@ To change a setting in `firewall.env` (for example the fail mode): edit it with 
 
 ---
 
-## 6. Dashboard tour
+## 10. Upgrade, backup and uninstall
 
-### Overview
-Status band (internet, live bandwidth, data used today, DNS blocks, restricted devices), the **household board** with every person's devices and their live state, upcoming schedule changes, alerts and mini PC health. Tap **Pause** on any tile.
+```bash
+cd ~/minipc-family-firewall && git pull
+sudo ff-backup                         # safety copy first
+sudo ./installer/install.sh            # re-runs safely, keeps your config and data
+```
 
-### Devices
-Search, filter (online, restricted, unconfirmed) and sort every device. Export to CSV.
-
-![Devices](docs/images/03-devices.png)
-
-### Internet access
-Quick pause per device, active pauses and exceptions with countdown, recurring internet rules, and **Emergency lockdown** (everything offline except protected admin devices).
-
-![Internet access](docs/images/05-internet-access.png)
-
-Pausing asks how long (15 minutes to 4 hours, or until a time) and confirms when it ends:
-
-![Pause dialog](docs/images/16-pause-dialog.png)
-
-### App / service control
-Each service profile shows **how it is enforced** (DNS service list, ports), a **confidence level** and known **side effects**. Profiles are editable, and you can add your own.
-
-![App control](docs/images/06-app-control.png)
-
-Creating a rule: pick device or group, what to block, when (always or a schedule), priority and an optional end date.
-
-![Rule editor](docs/images/15-rule-editor.png)
-
-### Content filtering
-Category rules, the method and source behind each category, Safe Search, custom categories and per-device or per-group allow and block lists (for example, always allow `khanacademy.org` for Children). The **Ad and tracker block lists** panel switches the EspHOLE / Smart PieHOLE lists on and off and shows their rule counts.
-
-![Content filtering](docs/images/07-content-filtering.png)
-
-### Schedules
-Weekly windows shown as a 7 x 24 grid. Overnight windows (21:00 to 07:00), several windows per day, start and end dates, and holidays.
-
-![Schedules](docs/images/08-schedules.png)
-
-### Traffic analytics
-Totals for today, 7 and 30 days, usage over time, live bandwidth, per-device usage and share, busy hours heatmap, top requested and blocked domains.
-
-![Traffic](docs/images/09-traffic.png)
-
-### Alerts & events, Reports, System health
-
-| | |
-|---|---|
-| ![Alerts](docs/images/10-alerts.png) | ![Reports](docs/images/11-reports.png) |
-
-Alerts cover new or unknown devices, address conflicts, internet down/up, DNS or DHCP down, firewall apply failures, scheduler problems, low disk, high CPU temperature, **a 2.5G port linking below 1 Gbit/s** (bad cable) and IPv6 bypass risk. The admin activity log records every change with who, when, from where, old and new values. Reports export to CSV and JSON.
-
-**System health** shows each service, the firewall rule counters, the mini PC's CPU, memory, SSD, CPU temperature and clock, and both ports (LAN and WAN) with their link speed.
-
-![System health](docs/images/13-system-health.png)
-
-### Works on phones
-
-![Mobile](docs/images/17-mobile-overview.png)
+- Backups: nightly at 03:00 to `/var/lib/family-firewall/backups`, plus **Settings > Backup and restore** and `sudo ff-backup` / `sudo ff-restore <file>`. See [docs/backup-restore.md](docs/backup-restore.md).
+- Uninstall: put the network back first (router DHCP and Wi-Fi on, access point back to router mode), then `sudo ./installer/uninstall.sh` (add `--purge` to delete data and AdGuard Home).
 
 ---
 
-## 7. The status screen
+## 11. Troubleshooting and recovery
 
-The installer sets up a full-screen health board on the mini PC's monitor (no sign-in, read-only, served only to the mini PC itself). It shows internet status and uptime, live download and upload, devices online, devices paused, blocked lookups, data used today, CPU, temperature, SSD and RAM, and the state of the firewall, DNS filter and DHCP.
-
-| 1024 x 600 | 800 x 480 |
-|---|---|
-| ![Kiosk 1024x600](docs/images/18-kiosk-1024x600.png) | ![Kiosk 800x480](docs/images/18-kiosk-800x480.png) |
-
-**Monitors:** any HDMI or DisplayPort monitor, a USB-C monitor (DisplayPort Alt Mode, one cable), or a small 5 to 10 inch panel with an HDMI input. DisplayLink USB monitors are not supported. Resolution, rotation and the text-mode alternative: [docs/kiosk-screen.md](docs/kiosk-screen.md).
-
-Paused device names are hidden on the screen by default (privacy); turn them on in **Settings**.
-
----
-
-## 8. Everyday tasks
-
-| I want to... | Do this |
-|---|---|
-| Stop a device's internet for dinner | Overview > tile > **Pause** > 45 min |
-| Give one more hour tonight | Device page > **Allow for a while** > 1 h |
-| Bedtime every night | Schedules > New schedule "Bedtime" (Sun to Thu 21:00 to 07:00) > Internet access > New internet rule > group Children, Block internet, When: Bedtime |
-| No games on school nights | App / service control > New app rule > Block Roblox, Fortnite, PlayStation... > When: a Mon to Thu schedule |
-| Block adult content for everyone | Content filtering > New content rule > Whole network > Adult content, Malware, Gambling |
-| Unblock a school site | Content filtering > Add domain > Always allow > group Children |
-| Take everything offline now | Internet access > **Turn lockdown on** |
-| Add a viewer account for your partner | Settings > Users > Add user (viewer or admin) |
-| ISP TV box stops working after cutover | Gateway mode: cable the TV box straight to the ISP router. Single-port mode: Devices > the TV box > tick **Send directly to the router** > Save, then restart the box |
-
-Rules are evaluated in this order: **protected admin device** > **emergency lockdown** > **device** rules > **group** rules > **whole network** rules > unknown-device default. Inside one level, a temporary pause or exception beats a rule; among rules, higher priority wins and at equal priority **block beats allow**.
-
----
-
-## 9. What it can and cannot do
-
-Read [docs/limitations.md](docs/limitations.md). Short version:
-
-| Feature | Enforcement | How |
-|---|---|---|
-| Pause / schedule a device's whole internet | **Full** (gateway mode), **strong** (single-port) | Firewall drops the device's IPv4 traffic by IP and MAC; IPv6 forwarding is dropped |
-| Content categories | **Partial** | DNS: domain names only, not page contents |
-| App / service blocking | **Partial** | DNS service lists + some ports. The app still opens; it cannot reach its servers. Shown with a confidence level |
-| Encrypted DNS bypass | **Mostly closed** | Plain DNS redirected to the mini PC, DoT/DoQ (port 853) blocked, known DoH resolvers on a block list |
-| VPNs, proxies, iCloud Private Relay | **Limited** | Known endpoints blocked by list and standard VPN ports; VPNs on port 443 cannot be reliably detected |
-| Devices on mobile data or another network | **None** | Not passing through the mini PC |
-| Per-device identity | **Good with reservations** | MAC + DHCP reservation + your confirmation; private MACs flagged |
-
-The firewall does **not** decrypt HTTPS and does not capture page contents.
-
----
-
-## 10. Recovery and troubleshooting
+Problems during installation are covered in [6.12 Common problems](#612-common-problems-during-installation). For a running system:
 
 **The internet is down for everyone and the dashboard does not open.** On the mini PC (keyboard + screen, or SSH to 192.168.1.53):
 
@@ -939,7 +1022,46 @@ More: [docs/recovery.md](docs/recovery.md), [docs/operations.md](docs/operations
 
 ---
 
-## 11. Try it on any PC (demo mode)
+## 12. FAQ
+
+**Do I need a subscription or a cloud account?**
+No. Everything runs on the mini PC in your home. It only goes online to download software updates and refresh the block lists.
+
+**Do I need to install anything on my children's phones or tablets?**
+No. The firewall works at the network level, so it covers every device that uses your home internet, including TVs, consoles and guests' devices.
+
+**Will it slow down my internet?**
+Not in gateway mode: download and upload use separate 2.5 Gbit/s ports. See [Will it slow the internet down?](#will-it-slow-the-internet-down).
+
+**Can a determined child get around it?**
+Some ways are closed (manual DNS, DNS over TLS, known DoH resolvers, known VPN and proxy endpoints) and the alerts tell you about new or unknown devices. Mobile data and VPNs that look like normal HTTPS traffic cannot be stopped by any home firewall. The honest list is in [section 3](#3-what-it-can-and-cannot-do).
+
+**Can it read my family's messages or see which pages they read?**
+No. It does not decrypt HTTPS. It sees which device talks to which domain name and how much data it uses, never page contents or messages.
+
+**What happens if the mini PC breaks or the power goes off?**
+In gateway mode the house is offline until the mini PC is back. Set the BIOS to power on after a power cut ([Step 3](#step-3-bios-settings-on-the-mini-pc-5-minutes)), consider a small UPS, and keep the [two-minute recovery steps](#11-troubleshooting-and-recovery) at hand.
+
+**Does it work with my internet provider?**
+Yes, if your provider's router has an Ethernet LAN port and lets you change its LAN address (gateway mode) or turn off its DHCP server (single-port mode). Some provider TV boxes must stay cabled to the provider's router.
+
+**Does it support IPv6?**
+Filtering is done on IPv4. Forwarded IPv6 traffic is dropped so devices cannot slip around the rules, and the dashboard warns you if IPv6 is still active on your router's LAN. Turning IPv6 off on the router's LAN is part of the switch-over.
+
+**Can I manage it when I am away from home?**
+Not directly, by design: the dashboard is only reachable from your home network. If you already run a VPN into your home, you can use the dashboard through it.
+
+**Can I use different hardware?**
+Any 64-bit x86 PC with two Ethernet ports should work; with one port you can use single-port mode. Run `sudo ./installer/preflight.sh`: it checks the machine before anything is installed. See [docs/hardware.md](docs/hardware.md).
+
+**Where do the ad block lists come from, and can I change them?**
+From well-known public lists, catalogued in [blocklists/sources.json](blocklists/sources.json). Switch them on and off in the dashboard, or edit the catalog ([blocklists/README.md](blocklists/README.md)).
+
+---
+
+## 13. For developers
+
+### 13.1 Try it on any PC (demo mode)
 
 Runs the real dashboard, policy engine and scheduler with simulated devices and traffic. Nothing touches your network.
 
@@ -952,9 +1074,7 @@ FF_DEMO=1 FF_DB=/tmp/ff-demo.db FF_CONFIG=/nonexistent python -m backend.app.mai
 
 Open http://127.0.0.1:8080 and sign in with `admin` / `Firewall`. The status screen is at http://127.0.0.1:8080/kiosk.
 
----
-
-## 12. Tests and performance
+### 13.2 Tests, audit and performance
 
 ```bash
 pip install -r requirements-dev.txt
@@ -968,22 +1088,7 @@ python tests/ui/ui_audit.py http://127.0.0.1:8080                    # browser s
 
 The enforcement test builds a miniature home network out of Linux network namespaces, gives the firewall the mini PC's port names (`enp2s0` LAN, `enp1s0` WAN), and runs the real policy daemon: it checks that blocked devices really lose internet, other devices do not, DNS is redirected, DNS-over-TLS is refused, nothing on the mini PC is reachable from the WAN side, ports are blocked per device, lockdown spares admin devices, rules survive a restart, invalid updates leave the previous rules in force, fail-closed works, and unprivileged users cannot talk to the daemon. Latest results: [docs/testing.md](docs/testing.md), [docs/performance.md](docs/performance.md).
 
----
-
-## 13. Upgrade, backup, uninstall
-
-```bash
-cd ~/minipc-family-firewall && git pull
-sudo ff-backup                         # safety copy first
-sudo ./installer/install.sh            # re-runs safely, keeps your config and data
-```
-
-- Backups: nightly at 03:00 to `/var/lib/family-firewall/backups`, plus **Settings > Backup and restore** and `sudo ff-backup` / `sudo ff-restore <file>`. See [docs/backup-restore.md](docs/backup-restore.md).
-- Uninstall: put the network back first (router DHCP and Wi-Fi on, access point back to router mode), then `sudo ./installer/uninstall.sh` (add `--purge` to delete data and AdGuard Home).
-
----
-
-## 14. Repository layout
+### 13.3 Repository layout
 
 ```text
 Powerful-Firewall-Over-Mini-PC/
@@ -1008,25 +1113,14 @@ API documentation is generated live at **https://192.168.1.53/api/docs** (OpenAP
 
 ---
 
-## 15. Coming from the Raspberry Pi edition
+## 14. Contributing and support
 
-| | Raspberry Pi 5 edition | Mini PC edition |
-|---|---|---|
-| CPU / RAM | 4 x Cortex-A76 2.4 GHz, 8 GB | Ryzen 5 3500U, 4 cores / 8 threads up to 3.7 GHz, 8 GB |
-| Ethernet | 1 x 1 GbE built in (+ USB 3 adapter for gateway mode) | **2 x 2.5 GbE built in** |
-| Default topology | Single-port | **Gateway** |
-| OS | Raspberry Pi OS Lite (arm64) | Debian 13 / 12 or Ubuntu Server 24.04 (amd64) |
-| Network stack at install | NetworkManager | NetworkManager, ifupdown or netplan; the cutover hands the ports to NetworkManager with rollback |
-| Interface names | `eth0`, `eth1` | Detected (`enp1s0`, `enp2s0`, ...), `ff-cutover blink` to identify |
-| Temperature / throttling | `vcgencmd` | hwmon `k10temp` (Ryzen) CPU temperature, CPU clock |
-| New health checks | | Port link speed per port (alert below 1 Gbit/s), CPU clock |
-| Port tuning | fq_codel | fq_codel, Energy Efficient Ethernet off, larger rings (`ff-nic-tune`) |
-| Spare radios | | Wi-Fi and Bluetooth switched off |
-| Ad blocking | AdGuard starter lists | The EspHOLE and Smart PieHOLE lists, allowlist and bypass signals, switchable in the dashboard |
-| Screen | micro-HDMI, DSI | HDMI, DisplayPort, USB-C |
-| Config key for the LAN address | `FF_PI_IP` | `FF_HOST_IP` (`FF_PI_IP` still accepted) |
+- **Questions and problems:** open an issue on GitHub. Include what you did, what you expected, and the output of `sudo ff-status` and `sudo ff-cutover` (remove anything private).
+- **Security problems:** please do not post them in a public issue. Contact the maintainer privately through GitHub first.
+- **Pull requests:** welcome. Run `python -m pytest` and, for dashboard changes, the browser sweep in [13.2](#132-tests-audit-and-performance) before you submit. Keep the installer safe to re-run, and keep every network change reversible.
+- **Release notes:** [CHANGELOG.md](CHANGELOG.md).
 
-To move your devices, rules and history from a Pi, restore its backup on the mini PC: [docs/backup-restore.md](docs/backup-restore.md#moving-from-the-raspberry-pi-edition).
+---
 
 ## License
 

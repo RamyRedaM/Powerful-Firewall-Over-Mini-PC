@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### README restructured
+- Reorganised into Discover, Install, Use and maintain, Develop: feature table, "at a glance" facts, quick start
+  for experienced users, beginner installation guide, dashboard setup, everyday tasks, commands, FAQ, contributing
+- Wording made international (providers, countries, time zones); example username is now generic
 ### Dashboard in light mode
 - Dashboard, sign-in page and the mini PC status screen (kiosk) switched to a light theme: white panels with
   soft borders and shadows, dark text, darker accent colours so text keeps good contrast on white
