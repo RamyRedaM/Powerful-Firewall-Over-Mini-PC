@@ -149,79 +149,201 @@ Chart.js, the dashboard font and the block-list catalog (`blocklists/`: list sou
 
 ## 3. Step-by-step installation
 
-The install has two phases. **Phase 1 (Steps 1 to 8) changes nothing on your home network** and can be done any time. **Phase 2 (Steps 9 to 11, the cutover)** switches your home over and takes about 20 minutes. Plan it for a quiet moment. Each step lists the actions, then what you should see.
+This guide assumes **no Linux or networking experience**. Every step says *why* you do it, *exactly* what to do, what you *should see*, and what to do *if it goes wrong*. Read a step to the end before you start it.
 
-### Step 1. Check the ISO you downloaded (laptop, 2 minutes)
+### 3.0 Before you start
 
-On your laptop, in the folder with the ISO and `SHA256SUMS`:
+#### How long it takes
 
-```powershell
-# Windows PowerShell
-Get-FileHash .\debian-13*-amd64-netinst.iso -Algorithm SHA256
-```
-```bash
-# macOS / Linux
-shasum -a 256 debian-13*-amd64-netinst.iso
-```
+| Phase | Steps | Time | Does it affect the family? |
+|---|---|---|---|
+| Preparation on your laptop | 1 to 2 | 15 minutes | No |
+| Installing Linux and the firewall on the mini PC | 3 to 8 | 60 to 90 minutes | **No.** Your home network keeps working exactly as before |
+| Switch-over (the "cutover") | 9 to 11 | 20 to 30 minutes | **Yes.** Internet is off for about 5 to 10 minutes. Do it when nobody needs it (for example late evening) |
 
-**You should see** the same long number as the matching line in `SHA256SUMS`. If not, download the ISO again.
+You can stop after Step 8 and do the switch-over another day.
+
+#### Which setup is right for your home?
+
+Answer one question: **where does your Wi-Fi come from today?**
+
+| Your home today | Use | What you need |
+|---|---|---|
+| The ISP router **and** a separate Wi-Fi router or mesh system (Deco, Eero, Orbi, ASUS, TP-Link...) | **Gateway mode** (recommended) | Your Wi-Fi router or mesh must have an **"Access Point"** (also called "AP" or "bridge") mode. Almost all do: search the internet for "*your model* access point mode" |
+| **Only** the ISP router (it gives Wi-Fi to the whole house) | **Single-port mode**, or buy a Wi-Fi access point / mesh and use gateway mode | Single-port works with what you have, but a tech-savvy child can get around it (see [section 1](#1-how-it-works)) |
+
+Write down your choice: you will be asked for it in Step 8.
+
+#### Words used in this guide
+
+| Word | What it means here |
+|---|---|
+| **ISP router** | The box your internet company (for example e& or du) installed. It connects your home to the internet |
+| **Wi-Fi router / mesh** | A second box (or set of boxes) that makes the Wi-Fi in your home, if you have one |
+| **Access Point (AP) mode** | A setting on a Wi-Fi router that makes it *only* provide Wi-Fi, and leave the "router" job (handing out addresses, deciding the way to the internet) to another device: here, the mini PC |
+| **WAN port** | The mini PC's network port that faces the **internet** (cabled to the ISP router) |
+| **LAN port** | The mini PC's network port that faces **your home** (cabled to your Wi-Fi) |
+| **IP address** | A device's number on the network, like `192.168.1.53`. The mini PC will always have `192.168.1.53` |
+| **DHCP** | The service that gives each phone and laptop its IP address when it joins the Wi-Fi. After the switch-over, the mini PC does this job |
+| **Gateway** | The device a phone sends its internet traffic to. After the switch-over, that is the mini PC, which is how it can filter |
+| **Terminal** | A window where you type commands. Every grey box in this guide that starts with a command is typed (or pasted) into a terminal |
+| **SSH** | A way to open a terminal *on the mini PC* from your laptop, over the network, so you do not need to sit at the mini PC |
+| **sudo** | Put in front of a command to run it as administrator. It asks for **your Linux password** (the one you create in Step 4) |
+| **BIOS** | The settings screen built into the mini PC, before any operating system starts |
+| **ISO** | The file that contains the Linux installer. You copy it onto a USB stick |
+
+#### How to type the commands
+
+- **Open a terminal on your laptop.** Windows 10/11: click Start, type `Terminal` (or `PowerShell`) and press Enter. macOS: press Cmd+Space, type `Terminal`, press Enter.
+- **Copy and paste instead of typing.** Copy a line from this page, then paste it into the terminal: Windows Terminal: right-click or Ctrl+V. macOS: Cmd+V. On the mini PC's own keyboard you have to type it.
+- **Text after `#` is an explanation.** You can paste it too; the computer ignores it.
+- **Press Enter** after each command and wait until the prompt (the line ending in `$`) comes back before the next one.
+- **Passwords are invisible.** When a command asks for a password, nothing appears on the screen while you type, not even dots. Type it and press Enter.
+- **Upper and lower case matter.** `YES` is not `yes`.
+- **Something looks wrong?** Do not keep going. Read "If it goes wrong" for that step, or [3.12 Common problems](#312-common-problems-during-installation).
+
+---
+
+### Step 1. Download and check the Linux installer (laptop, 10 minutes)
+
+**Why:** you need the Debian installer on your laptop. Checking it makes sure the download is complete and genuine.
+
+1. Download everything listed in [2.2 Files to download](#22-files-to-download-on-your-laptop-before-you-start): the **Debian 13 netinst ISO for amd64**, its **`SHA256SUMS`** file, and **balenaEtcher** (or Rufus).
+2. Open a terminal in your Downloads folder:
+   - Windows: open the Downloads folder in File Explorer, right-click an empty area, choose **Open in Terminal**.
+   - macOS: open Terminal and type `cd ~/Downloads` then Enter.
+3. Calculate the file's fingerprint:
+
+   ```powershell
+   # Windows PowerShell
+   Get-FileHash .\debian-13*-amd64-netinst.iso -Algorithm SHA256
+   ```
+   ```bash
+   # macOS
+   shasum -a 256 debian-13*-amd64-netinst.iso
+   ```
+
+4. Open `SHA256SUMS` with Notepad (Windows) or TextEdit (macOS) and find the line that ends with your ISO's file name.
+
+**You should see:** the long number (64 letters and digits) from step 3 is the same as the one in `SHA256SUMS`. Upper or lower case does not matter.
+
+**If it goes wrong:** the numbers differ: delete the ISO and download it again. "Cannot find path": the terminal is not in the Downloads folder, or the file name is different; type `dir` (Windows) or `ls` (macOS) to see the files.
 
 ### Step 2. Write the USB stick (laptop, 5 minutes)
 
-1. Open **balenaEtcher** > **Flash from file** > pick the ISO > **Select target** > your USB stick > **Flash**.
-   (Rufus: Device = the USB stick, Boot selection = the ISO, Partition scheme = **GPT**, Target = **UEFI**, Start, accept "Write in ISO image mode".)
-2. Eject the stick.
+**Why:** the mini PC starts the Linux installer from this USB stick. **Everything on the stick is erased.**
 
-### Step 3. BIOS settings (mini PC, 3 minutes)
+1. Plug the USB stick into your laptop.
+2. Open **balenaEtcher** > **Flash from file** > pick the ISO > **Select target** > tick your USB stick (check the size to be sure it is the stick, not another drive) > **Flash!** Windows may ask for permission: click **Yes**.
+   *Rufus instead:* Device = the USB stick, Boot selection = **SELECT** > the ISO, Partition scheme = **GPT**, Target system = **UEFI**, click **START**, choose **Write in ISO Image mode**, confirm.
+3. Wait for "Flash complete" (Etcher) or "READY" (Rufus), then eject the stick.
 
-1. Connect keyboard, monitor and power to the mini PC. Do not insert the USB stick yet.
-2. Power on and tap **Del** (some models: **F7** or **F2**) until the BIOS opens.
-3. Set **Restore on AC power loss** (may be called "Power on after power failure" or "AC Power Loss") to **Power On**.
-4. Optional: set **Wake on LAN** to Disabled.
-5. **Save and exit** (usually **F10**).
+**If it goes wrong:** "Missing partition table" or a warning that the image is not bootable from Etcher: you can continue. Windows offers to "format the disk" afterwards: click **Cancel**, that is normal, the stick is fine.
 
-Details and other settings: [docs/hardware.md](docs/hardware.md#bios--uefi-settings-once-before-installing-linux).
+### Step 3. BIOS settings on the mini PC (5 minutes)
 
-### Step 4. Install Debian (mini PC, 20 to 30 minutes)
+**Why:** so the mini PC switches itself back on after a power cut. In gateway mode the whole house depends on it.
 
-1. Plug **one** Ethernet cable from either mini PC port into your current router (the installer downloads packages).
-2. Insert the USB stick, power on and tap **F7** (or the boot-menu key shown at start-up; some models use **F11** or **F12**). Pick the **USB stick** (the "UEFI:" entry).
-3. Choose **Graphical install** and answer:
+1. Connect the **keyboard**, the **monitor** and the **power adapter** to the mini PC. Do not insert the USB stick yet.
+2. Press the power button and immediately **tap the Del key** about twice a second (on some models **F2** or **F7**; the right key is often shown at the bottom of the screen for a second). A blue or grey settings screen appears: that is the BIOS. If Windows starts instead, shut it down and try again, tapping faster.
+3. Use the arrow keys (or the mouse) to find **Restore on AC Power Loss** (may also be called "AC Power Loss", "Power On after Power Failure" or "State After G3"). It is often in the **Advanced**, **Chipset** or **Power** menu. Set it to **Power On** (or "Last State").
+4. Optional: set **Wake on LAN** to **Disabled**.
+5. Press **F10** and confirm **Yes** to save and exit.
 
-| Screen | Answer |
+**If it goes wrong:** you cannot find the power-loss setting: skip it for now; everything else works. You will just have to press the power button after a power cut. More settings: [docs/hardware.md](docs/hardware.md#bios--uefi-settings-once-before-installing-linux).
+
+### Step 4. Install Debian Linux on the mini PC (20 to 40 minutes)
+
+**Why:** Debian is the operating system that runs the firewall. **This erases Windows** and everything else on the mini PC's SSD.
+
+1. Plug **one Ethernet cable** from **either** mini PC port into a free port on your ISP router (or Wi-Fi router). The installer downloads files over it. Remember which mini PC port you used: it will become the **WAN** port later.
+2. Insert the USB stick into the mini PC and switch it on, tapping **F7** (some models: **F11**, **F12** or **Esc**) to open the **boot menu**.
+3. Choose the entry with your USB stick's name, starting with **UEFI:** (for example "UEFI: SanDisk"). Press Enter.
+4. The Debian menu appears. Choose **Graphical install** and press Enter. The mouse works from now on.
+5. Answer the screens. **Click Continue** after each one:
+
+| Screen | What to do |
 |---|---|
-| Language / location / keyboard | Yours, for example English, United Arab Emirates, American English |
-| Network interface | The port that has the cable (the one whose link is up). If asked for firmware, choose **Yes** |
+| Select a language | English (or your language) |
+| Select your location | other > Asia > United Arab Emirates (or your country) |
+| Configure locales | United States - en_US.UTF-8 |
+| Configure the keyboard | American English (or your keyboard) |
+| Detect network hardware / "missing firmware" | If it asks about **Wi-Fi** firmware (names like `iwlwifi`): choose **No** and continue: the firewall does not use Wi-Fi. If it asks about **Ethernet** firmware (`rtl_nic`), choose **Yes** |
+| Primary network interface | Choose the one that is plugged in. Names look like `enp1s0` and `enp2s0`. Not sure? Pick the first; if it says "No link", go Back and pick the other |
 | Hostname | `firewall` |
-| Domain name | leave empty |
-| Root password | leave **empty** (your user then gets `sudo`) |
-| Full name / username / password | Your choice. This is the Linux login, separate from the dashboard. Write it down |
-| Time zone | Yours, for example `Asia/Dubai` (Debian may ask for a region first) |
-| Partitioning | **Guided - use entire disk** > the internal SSD > **All files in one partition** > **Finish** > **Yes** |
-| Package manager mirror | A mirror near you (for the UAE: any nearby, or `deb.debian.org`) |
-| Software selection | **Untick** "Debian desktop environment" and "GNOME". **Tick** "SSH server" and "standard system utilities" |
+| Domain name | leave **empty** |
+| Root password (twice) | leave **both empty** and continue. This makes your own user the administrator (sudo) |
+| Full name for the new user | your name |
+| Username for your account | a short lowercase name, for example `ramy`. **Write it down** |
+| Password (twice) | a strong password. **Write it down.** This is your Linux login (separate from the dashboard password) |
+| Configure the clock | your time zone (Debian may ask for the region first) |
+| Partitioning method | **Guided - use entire disk** |
+| Select disk to partition | the internal SSD (about 256 GB; names like `nvme0n1` or `sda`). **Not** the USB stick |
+| Partitioning scheme | **All files in one partition** |
+| Overview | **Finish partitioning and write changes to disk** |
+| Write the changes to disks? | **Yes** (this is the moment Windows is erased) |
+| Scan extra installation media? | **No** |
+| Debian archive mirror country / mirror | your country, then the first mirror (or `deb.debian.org`) |
+| HTTP proxy | leave **empty** |
+| Popularity contest | your choice (No is fine) |
+| **Software selection** | **Untick** "Debian desktop environment" and "GNOME". **Tick** "**SSH server**" and "standard system utilities". This matters: SSH is how you will connect from your laptop |
+| Install GRUB / force EFI removable path | If asked: **Yes** to install GRUB to the primary drive; **No** to force the removable path |
+| Installation complete | **remove the USB stick**, then click **Continue** |
 
-4. When it says **Installation complete**, remove the USB stick and press **Continue**. The mini PC reboots to a text login prompt.
+6. The mini PC restarts into a black screen with white text ending in `firewall login:`.
+7. Type your **username**, Enter, your **password** (invisible), Enter. You now see a prompt like `ramy@firewall:~$`.
+8. Find the mini PC's current address:
 
-**You should see** `firewall login:` on the monitor. Sign in with your username and password, then type `ip -4 addr` and note the address after `inet` on the Ethernet port (for example `192.168.1.40`).
+   ```bash
+   hostname -I
+   ```
 
-> If this mini PC shipped with Windows, Step 4 erases it.
+   **You should see** one or two numbers such as `192.168.1.40`. Write down the first one that starts with `192.168.` or `10.`. You will use it in Step 5.
 
-### Step 5. Connect from your laptop and update (5 to 10 minutes)
+**If it goes wrong:**
+- The boot menu does not show the USB stick: redo Step 2, or try another USB port (a blue USB 3 port).
+- "No network interfaces detected" or "Network autoconfiguration failed": the cable is in a port whose driver needs firmware, or the cable is loose. Go back, try the other port, or choose "Do not configure the network at this time"; Step 5 explains how to fix it afterwards with `sudo apt update`.
+- After the restart Windows starts again: the BIOS still boots the old disk. Enter the BIOS (Step 3) and put "debian" first in the **Boot** order.
+- `hostname -I` prints nothing: the cable is unplugged or in the other port; move it, wait 30 seconds, type `sudo systemctl restart networking`, then `hostname -I` again.
 
-From your laptop (same network as the mini PC):
+### Step 5. Connect from your laptop and update (10 minutes)
 
-```bash
-ssh youruser@192.168.1.40          # the address you noted in Step 4
-sudo apt update && sudo apt full-upgrade -y
-sudo reboot
-```
+**Why:** typing (pasting) commands from your laptop is easier than typing on the mini PC. Updating installs the latest security fixes.
 
-Wait one minute, then connect again with the same `ssh` command.
+1. On your laptop, which must be on the **same home network** (your normal Wi-Fi), open a terminal and connect. Replace `ramy` with your username and the address with the one from Step 4:
 
-> You can also do every step directly on the mini PC's keyboard and monitor instead of SSH.
+   ```bash
+   ssh ramy@192.168.1.40
+   ```
 
-### Step 6. Download this project onto the mini PC (1 minute)
+2. The first time it asks `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Type `yes` and press Enter.
+3. Type your Linux password (invisible) and press Enter. The prompt changes to `ramy@firewall:~$`: **every command you type now runs on the mini PC.**
+4. Update the system:
+
+   ```bash
+   sudo apt update && sudo apt full-upgrade -y
+   ```
+
+   `sudo` asks for your password again. Many lines scroll past for a few minutes. **You should see** the prompt come back without the word `E:` (error) at the start of the last lines.
+5. Restart the mini PC:
+
+   ```bash
+   sudo reboot
+   ```
+
+   Your SSH window says "Connection closed". That is expected. Wait one minute and run the same `ssh` command again.
+
+**If it goes wrong:**
+- `Connection timed out` / `No route to host`: the laptop is on a different network (for example a guest Wi-Fi), or the address changed. Check `hostname -I` again on the mini PC.
+- `Permission denied`: wrong username or password (case matters). Try again.
+- `ramy is not in the sudoers file`: you set a root password in Step 4. Fix: type `su -`, enter the **root** password, type `usermod -aG sudo ramy` (your username), `exit`, then log out (`exit`) and SSH in again.
+- `E: Unable to locate package` or `Could not resolve`: the mini PC has no internet. Check its cable.
+
+> You can also do every step directly on the mini PC's keyboard and monitor instead of SSH. Then you must type every command.
+
+### Step 6. Download this project onto the mini PC (2 minutes)
+
+**Why:** this copies the firewall software from GitHub onto the mini PC.
 
 ```bash
 sudo apt install -y git
@@ -229,15 +351,24 @@ git clone https://github.com/RamyRedaM/Powerful-Firewall-Over-Mini-PC.git minipc
 cd minipc-family-firewall
 ```
 
-**You should see** `Cloning into 'minipc-family-firewall'... done.` and `ls` shows `installer`, `backend`, `docs` and the other folders.
+**You should see:** `Cloning into 'minipc-family-firewall'...` then `done.`, and your prompt now ends with `~/minipc-family-firewall$`. Type `ls`: you see folders such as `installer`, `backend`, `blocklists` and `docs`.
+
+**If it goes wrong:** `fatal: unable to access`: no internet (check the cable), or a typing mistake in the address (paste it instead). Every later command must be run from this folder: if you log in again later, type `cd ~/minipc-family-firewall` first.
 
 ### Step 7. Run the preflight check (read-only, 1 minute)
+
+**Why:** it checks the mini PC and your network and warns you about problems **before** anything is installed. It changes nothing.
 
 ```bash
 sudo ./installer/preflight.sh
 ```
 
-It reports the CPU, OS, SSD, temperature, both Ethernet ports with their chip, driver and link speed, connected monitors, the current gateway, IPv6, whether ports 53 and 67 are free, which program manages the network, and internet access. Example:
+**You should see** a report with sections (System, Storage, Network ports, Display, Routing and DNS, Internet, Network management) and a summary. Each line starts with:
+- **OK** (green): fine.
+- **CHECK** (yellow): read it; most are information. A CHECK about **IPv6** or about the **clock** is normal at this stage.
+- **FAIL** (red): must be fixed before Step 8.
+
+Example:
 
 ```text
 System
@@ -259,15 +390,28 @@ Summary
   0 problem(s), 1 item(s) to check.
 ```
 
-Your port names, chip and speeds may differ; a port connected to a Gigabit router shows 1000 Mb/s, which is normal. **Fix anything marked FAIL** before continuing. A `CHECK` about IPv6 or the clock is fine at this stage.
+How to read the **Network ports** part: the port with `up` and an `ipv4=` address is the one cabled to your router today (here `enp1s0`). The other shows `down`. A port connected to a Gigabit router shows `1000 Mb/s`; that is normal (2500 appears only when the other end is also 2.5G).
 
-### Step 8. Install the firewall (phase 1, safe, 5 to 10 minutes)
+**If it goes wrong:**
+
+| FAIL / CHECK says | Do this |
+|---|---|
+| "A 64-bit x86 OS is required" | You installed a 32-bit or ARM image. Redo Steps 1 to 4 with the **amd64** ISO |
+| "Realtek RTL8125 firmware missing" | `sudo apt install firmware-realtek`, then `sudo reboot` and run the check again |
+| "Only 1 Ethernet port found" | The second port's driver did not load. Same fix as above (firmware), then reboot |
+| "Something already listens on port 53" | Another DNS program (Pi-hole, dnsmasq) is installed. This mini PC should only run the firewall: reinstall Debian (Step 4) with only the options listed |
+| "Cannot reach the internet" | Check the cable and that `ping -c 3 debian.org` works |
+| "links at only 100 Mb/s" | Replace the cable with a Cat5e or Cat6 one |
+
+### Step 8. Install the firewall (phase 1, safe, 10 to 20 minutes)
+
+**Why:** this installs and starts every part of the firewall. **It does not change your network yet:** the family keeps using the internet as before.
 
 ```bash
 sudo ./installer/install.sh
 ```
 
-The installer lists the Ethernet ports, marks the one cabled to your router today, and asks a few questions. **Press Enter to accept each default** in brackets unless you know you need something else:
+The installer asks a few questions. The **suggested answer is in [brackets]: press Enter to accept it.** Only type something when your answer is different.
 
 ```text
 ==> 2/10  Configuration
@@ -287,17 +431,19 @@ The installer lists the Ethernet ports, marks the one cabled to your router toda
     Install the status screen (kiosk) for a monitor on HDMI / DisplayPort / USB-C? (yes/no) [yes]:
 ```
 
-| Question | What to answer |
-|---|---|
-| Topology | `gateway` if your Wi-Fi router or mesh has Access Point mode, otherwise `single` |
-| WAN interface | The port that stays cabled to the ISP router (suggested: the one cabled today) |
-| LAN interface | The other port. It will go to your access point |
-| Static IP | Keep `192.168.1.53` unless your home already uses that address |
-| LAN subnet / DHCP pool | Keep the defaults |
-| Fail mode | `closed` for children's safety, `open` if internet must never stop |
-| Status screen | `yes` if a monitor stays connected |
+| Question | What it means | What to answer |
+|---|---|---|
+| Topology | The setup you chose in [3.0](#which-setup-is-right-for-your-home) | Enter for `gateway`, or type `single` |
+| WAN interface | The port that faces the internet | **Enter.** The installer suggests the port that is cabled to your router now: that cable simply stays where it is |
+| LAN interface | The port that will go to your Wi-Fi | **Enter** (the other port) |
+| Static IP for the mini PC | Its permanent address, where you open the dashboard | **Enter** (`192.168.1.53`) |
+| LAN subnet, DHCP pool start / end | The range of addresses for your devices | **Enter** for each |
+| Your ISP router's IP address (single-port mode only) | Where the mini PC sends internet traffic | **Enter** (the installer detects it, usually `192.168.1.1`) |
+| Timezone | Used by bedtime schedules | **Enter** if correct, otherwise type it, for example `Asia/Dubai` |
+| If rules fail to load at boot | What happens if the firewall rules cannot load after a restart | **Enter** for `closed` (safest for children: their devices stay offline until fixed). Type `open` if the internet must never stop |
+| Status screen | Show a live status board on a monitor connected to the mini PC | `yes` if a monitor stays connected, otherwise `no` |
 
-It then installs the packages and firmware, AdGuard Home, the firewall daemon, the dashboard, the 2.5G port tuning and the status screen, turns the unused Wi-Fi and Bluetooth radios off, and ends with:
+Then the installer works on its own for 10 to 20 minutes (downloading AdGuard Home and the 10 ad-blocking lists takes most of the time). Lines appear for each of its 10 stages. At the end:
 
 ```text
 ==> 6/10  AdGuard Home (DNS filtering)
@@ -317,77 +463,113 @@ Phase 1 complete. Your network has not been changed yet.
   Next: sudo ff-cutover
 ```
 
-Your answers are saved in `/etc/family-firewall/firewall.env` ([example with every setting explained](config/firewall.env.example)). The full log is in `/var/log/family-firewall-install.log`.
+**You should see** three `running` lines and "Phase 1 complete". Now restart once so the network firmware and port tuning load cleanly:
+
+```bash
+sudo reboot
+```
+
+Your answers are saved in `/etc/family-firewall/firewall.env` ([every setting explained](config/firewall.env.example)). The full log is in `/var/log/family-firewall-install.log`.
 
 > **About the fail mode.** *Closed* means if the saved rules cannot be loaded at boot, managed devices get no internet until you fix it (children cannot get around a broken firewall, but the house is offline). *Open* keeps the internet up without restrictions. You can change it later in `firewall.env`.
 
-Reboot once so the firmware and port tuning load cleanly: `sudo reboot`.
+**If it goes wrong:**
+- It stops with `ERROR:` and a message: read the message; it says what to fix. Then run `sudo ./installer/install.sh` again: it is safe to re-run and keeps your answers.
+- `could not load <list name>` during stage 6: that list's website did not answer. Not a problem: the firewall retries every 15 minutes.
+- To see what happened: `sudo tail -50 /var/log/family-firewall-install.log`.
+- `stopped` next to a service at the end: `sudo journalctl -u ff-web -n 50` (or `ff-policyd`, `AdGuardHome`) shows why.
 
-### Step 9. Cutover: prepare (phase 2 starts here)
+**Stop here if you like.** Nothing in your home has changed yet. Continue with Step 9 when you have 30 quiet minutes.
 
-**Do Steps 9 to 11 at the mini PC with its keyboard and monitor.** Addresses change during these steps, so SSH sessions drop.
+### Step 9. Switch-over, part 1: prepare (phase 2 starts here)
 
-Show the checklist and current status at any time:
+**Why:** in this step you get your routers ready. **Do Steps 9 to 11 sitting at the mini PC, with its keyboard and monitor**, and keep your phone nearby. Addresses change during these steps, so an SSH session from your laptop would be cut.
+
+Sign in at the mini PC's keyboard (username and password), go to the project folder, and show the checklist. You can run this at any time to see what is done and what is left:
 
 ```bash
+cd ~/minipc-family-firewall
 sudo ff-cutover
 ```
 
-**Gateway mode**
+**Gateway mode** (see the picture: only one cable will move)
 
-1. **Tell the two ports apart:**
+![Cables before and after the switch-over](docs/images/cabling-gateway.svg)
+
+1. **Label the two ports of the mini PC.**
+
    ```bash
    sudo ff-cutover blink
    ```
-   The **WAN** port's lights flash for 10 seconds. Put a sticker "WAN" on it and "LAN" on the other.
-2. **ISP router** (from a laptop on its Wi-Fi, admin page often http://192.168.1.1):
-   - Change its **LAN IP address to 192.168.100.1**, subnet mask 255.255.255.0. Keep its **DHCP server on** (it will only serve the mini PC).
-   - Turn **its Wi-Fi off** (2.4 GHz and 5 GHz).
-   - Optional, recommended: turn **IPv6 on the LAN** off.
-   - Save. The router restarts with its new address.
-3. **Your Wi-Fi router or mesh:** switch it to **Access Point / bridge mode** (its DHCP turns off with it). Keep its Wi-Fi name and password so devices reconnect by themselves.
+
+   The lights of the **WAN** port flash for 10 seconds. Stick a label "WAN" on it and "LAN" on the other. The WAN port is the one that already has the cable to your router: leave that cable in.
+
+2. **Switch your Wi-Fi router or mesh to Access Point mode.** Use its phone app or its web page (the address is on a sticker under the box). The setting is usually called **Operation Mode**, **Working Mode** or **Access Point mode** and is often under **Advanced** or **Administration**. Keep the same Wi-Fi name and password. The box restarts; after a minute your phones reconnect to the same Wi-Fi as before and still have internet (through the ISP router, for now).
+
+3. **Change the ISP router.** Connect your laptop or phone to your **Wi-Fi router / mesh** Wi-Fi (not the ISP router's own Wi-Fi, which you are about to turn off). Open the ISP router's page (often http://192.168.1.1; the address and password are on its label) and:
+   - Turn its **Wi-Fi off**, for both 2.4 GHz and 5 GHz (often under **Wireless** or **WLAN**).
+   - Change its **LAN IP address** to **192.168.100.1** with subnet mask **255.255.255.0** (often under **LAN**, **Network** or **LAN Settings**). If it also shows a "DHCP start / end" range, set it to 192.168.100.100 to 192.168.100.200. Keep its **DHCP server on**.
+   - Optional, recommended: turn **IPv6** on the LAN off.
+   - Save. The ISP router restarts (2 to 5 minutes). Its page is now at http://192.168.100.1.
+
+   During this restart the house has no internet for a few minutes. That is expected.
 
 **Single-port mode**
 
-1. ISP router admin page ready (often http://192.168.1.1). Nothing to change yet.
+1. Have your ISP router's admin page ready (often http://192.168.1.1; the address and password are on its label). Nothing to change yet.
 
-### Step 10. Cutover: switch over
+**If it goes wrong:** `sudo ff-cutover blink` says the driver does not support blinking: unplug the cable from one port and run `sudo ff-cutover`: the port that shows no address is the one you unplugged. You cannot find Access Point mode on your Wi-Fi router: search the internet for "*model name* access point mode"; if it really has none, switch to single-port mode: open the settings file with `sudo nano /etc/family-firewall/firewall.env`, change `FF_MODE=gateway` to `FF_MODE=single` and set `FF_LAN_IF=` to the port that has the cable today (the one that blinked, for example `FF_LAN_IF=enp1s0`), save with Ctrl+O, Enter, Ctrl+X, then run `sudo ./installer/install.sh` again and continue with the single-port steps.
+
+### Step 10. Switch-over, part 2: switch (10 minutes)
 
 **Gateway mode**
 
-1. Give the mini PC its addresses:
+1. **Give the mini PC its addresses.** At the mini PC:
+
    ```bash
    sudo ff-cutover ip
    ```
-   Type `YES`. The LAN port gets **192.168.1.53**, the WAN port takes its address from the ISP router.
-2. **Cables:** ISP router LAN port to the mini PC **WAN** port. Mini PC **LAN** port to the access point's uplink / LAN port.
-3. **Confirm within 5 minutes**, otherwise the old settings come back by themselves:
+
+   Type `YES` (capital letters) and press Enter. The LAN port gets **192.168.1.53**, the WAN port asks the ISP router for an address.
+
+2. **Move one cable.** Unplug the cable that goes from your **Wi-Fi router / mesh** to the **ISP router**, and plug that end into the mini PC's **LAN** port. (Cable B, from the ISP router to the mini PC's WAN port, stays where it is.)
+
+3. **Confirm within 5 minutes.** This is a safety net: if you do not confirm, the mini PC puts its old network settings back by itself after 5 minutes.
+
    ```bash
    sudo ff-confirm-network
    ```
-   You should see: `New network settings kept.`
-4. Turn on DHCP for the home network:
+
+   **You should see:** `New network settings kept.`
+
+4. **Start handing out addresses to the family's devices:**
+
    ```bash
    sudo ff-cutover dhcp
    ```
-   Type `YES`. You should see: `DHCP running.`
+
+   Type `YES`. **You should see:** `DHCP running.`
 
 **Single-port mode**
 
-1. `sudo ff-cutover ip`, type `YES`. Reconnect with `ssh youruser@192.168.1.53` (or stay on the keyboard), then `sudo ff-confirm-network`.
-2. On the ISP router: make sure nothing else uses 192.168.1.53, turn **off** its **DHCP server**, turn **off IPv6 on the LAN**. Save.
-3. `sudo ff-cutover dhcp`, type `YES`.
+1. At the mini PC: `sudo ff-cutover ip`, type `YES`, then `sudo ff-confirm-network` (within 5 minutes).
+2. On the ISP router's page: make sure no other device uses 192.168.1.53, turn **off** its **DHCP server**, turn **off IPv6 on the LAN**. Save.
+3. At the mini PC: `sudo ff-cutover dhcp`, type `YES`.
 
-### Step 11. Reconnect the devices and verify
+**If it goes wrong:** you missed the 5 minutes: nothing is broken, the old settings came back. Start again at point 1. The WAN port gets no address (`sudo ff-cutover` says "WAN port has no address yet"): check cable B and that the ISP router has finished restarting and its DHCP is on, then run `sudo ff-cutover ip` again.
 
-1. On each phone, tablet and laptop, turn Wi-Fi **off and on** (TVs, consoles and IPTV boxes: restart them).
-2. On one device, open the Wi-Fi details: **Router / Gateway** and **DNS** should both be **192.168.1.53**.
-3. Open a website: it loads.
-4. On the mini PC:
+### Step 11. Reconnect the devices and check (10 minutes)
+
+1. On each phone, tablet and laptop, turn Wi-Fi **off and on again**. TVs, game consoles and IPTV boxes: switch them off and on.
+2. On one phone, open the Wi-Fi details of your network (iPhone: Settings > Wi-Fi > tap the (i) next to the network; Android: Settings > Wi-Fi > tap the network). **Router** (or Gateway) and **DNS** should both show **192.168.1.53**.
+3. Open a website: it loads. Open https://192.168.1.53: the dashboard sign-in page appears (accept the certificate warning, see [4.1](#41-open-the-dashboard-and-sign-in)).
+4. At the mini PC:
+
    ```bash
    sudo ff-cutover          # every line should say "done"
    sudo ff-status
    ```
+
    ```text
    ff-policyd     active
    ff-web         active
@@ -404,9 +586,33 @@ sudo ff-cutover
    Port enp2s0     up, 2500 Mb/s
    Port enp1s0     up, 1000 Mb/s
    ```
+
+   **You should see** every service `active`, "Firewall table: loaded", and a number of DHCP leases that grows as devices reconnect.
 5. The status screen on the mini PC's monitor shows **Internet online** with green Firewall, DNS filter and DHCP dots.
 
-**Undo the cutover at any time:** gateway mode: cable the access point back to the ISP router, put it back in router mode (or turn the ISP router's Wi-Fi on), then `sudo ff-cutover undo-dhcp`. Single-port mode: turn the router's DHCP back on, then `sudo ff-cutover undo-dhcp`. Full details: [docs/network-topology.md](docs/network-topology.md).
+**The installation is finished.** Continue with [section 4](#4-step-by-step-setup-in-the-dashboard) to set up the family's rules.
+
+**Undo everything at any time** (for example if something important does not work and you need the internet back now):
+- Gateway mode: move the Wi-Fi router / mesh cable back from the mini PC's LAN port to the ISP router, switch the Wi-Fi router back to **router** mode (or turn the ISP router's Wi-Fi back on), then at the mini PC `sudo ff-cutover undo-dhcp`.
+- Single-port mode: turn the ISP router's DHCP back on, then `sudo ff-cutover undo-dhcp`.
+
+Full details: [docs/network-topology.md](docs/network-topology.md).
+
+### 3.12 Common problems during installation
+
+| Problem | Most likely cause | Fix |
+|---|---|---|
+| A phone shows "Connected, no internet" after Step 11 | It kept its old address | Turn Wi-Fi off and on, or "Forget" the network and join again |
+| Router / Gateway on a phone is still the old router (192.168.1.1) | The phone has not renewed its address, or another DHCP server is still on | Gateway mode: check the Wi-Fi router is in **Access Point** mode. Single-port mode: check the ISP router's DHCP is **off** |
+| https://192.168.1.53 does not open | Your laptop is not on the home Wi-Fi, or got its address before Step 10 | Reconnect the laptop's Wi-Fi; check its gateway is 192.168.1.53 |
+| Browser says "Your connection is not private" | The mini PC made its own certificate | Expected. Choose Advanced > Continue. To remove it for good: [docs/security-model.md](docs/security-model.md#https-certificate) |
+| No internet for anyone after the switch-over | The WAN port has no address, or the rules did not load | At the mini PC: `sudo ff-cutover` shows which part is missing. Emergency: `sudo ff-recover open` |
+| The TV / IPTV box stopped working | Some ISP TV boxes need the ISP router directly | Plug the TV box's cable into the ISP router (it is then outside the firewall) |
+| Forgot the Linux password | | Boot the Debian USB stick, choose **Advanced options > Rescue mode**, or reinstall (Step 4) |
+| Forgot the dashboard password | | At the mini PC: `sudo ff-reset-password` (back to `Firewall`) |
+| The mini PC does not come back after a power cut | BIOS power-loss setting not set | Step 3 |
+
+Still stuck: [docs/recovery.md](docs/recovery.md) has every recovery command. The file `/var/log/family-firewall-install.log` and the output of `sudo ff-cutover` and `sudo ff-status` show what each part is doing.
 
 ---
 

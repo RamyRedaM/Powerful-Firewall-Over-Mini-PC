@@ -94,7 +94,8 @@ else
   fi
   HOST_IP=$(ask "Static IP for the mini PC on the LAN" "192.168.1.53")
   LAN_CIDR=$(ask "LAN subnet" "$NET")
-  UP_GW=$(ask "Existing ISP router IP (single mode)" "${CUR_GW:-192.168.1.1}")
+  UP_GW=${CUR_GW:-192.168.1.1}
+  [[ "$MODE" == "single" ]] && UP_GW=$(ask "Your ISP router's IP address" "$UP_GW")
   DS=$(python3 -c "import ipaddress; n=ipaddress.ip_network('$LAN_CIDR'); print(n.network_address+100)")
   DE=$(python3 -c "import ipaddress; n=ipaddress.ip_network('$LAN_CIDR'); print(n.network_address+220)")
   DHCP_START=$(ask "DHCP pool start" "$DS")

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Beginner-friendly installation guide
+- README section 3 rewritten for people new to Linux and networking: time plan, "which setup is right for me",
+  glossary, how to open a terminal and paste commands, and for every step: why, what to do, what you should see,
+  and what to do if it goes wrong; full Debian installer screen-by-screen table; common-problems table
+- Gateway switch-over reordered so the house stays online longest (AP mode first, then ISP router, then one cable)
+- New cabling picture (docs/images/cabling-gateway.svg)
+- Installer: the ISP router IP is only asked in single-port mode
 ### Ad blocking from EspHOLE and Smart PieHOLE
 - New `blocklists/` folder: 11 list sources (10 on by default) merged from EspHOLE (`config.h`) and Smart PieHOLE
   (`piehole.toml`) plus the firewall's starter lists; allowlist from both projects; bypass canaries
