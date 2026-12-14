@@ -999,7 +999,7 @@ Powerful-Firewall-Over-Mini-PC/
   network/                  dnsmasq, Caddy and sysctl templates
   services/systemd/         ff-policyd, ff-web, ff-kiosk, ff-kiosk-tty, ff-nic-tune units
   migrations/               SQLite schema
-  scripts/                  ff-recover, ff-status, ff-nic-tune, ff-blocklists, ff-reset-password, ff-backup, ff-restore, AdGuard setup, screenshots
+  scripts/                  make_diagrams.py (draws the docs/images diagrams), ff-recover, ff-status, ff-nic-tune, ff-blocklists, ff-reset-password, ff-backup, ff-restore, AdGuard setup, screenshots
   tests/                    unit, integration (API security, every route), netns (kernel enforcement, performance), ui (browser sweep)
   docs/                     architecture, topology, hardware, security, limitations, operations, recovery, backup, testing, API, AUDIT
 ```
