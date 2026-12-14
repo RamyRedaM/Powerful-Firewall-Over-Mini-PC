@@ -10,7 +10,7 @@ A family network firewall for an **x86-64 mini PC with two 2.5 Gigabit Ethernet 
 
 A monitor on the mini PC (HDMI, DisplayPort or USB-C) shows a live health board: internet status, bandwidth, devices online, blocked lookups, CPU, temperature and the state of each service. The full dashboard is only available when you sign in from a browser on your home network.
 
-This is the mini PC edition of [powerful-firewall-Over-Raspberry-pie-5](https://github.com/RamyRedaM/powerful-firewall-Over-Raspberry-pie-5). The dashboard, policy engine and firewall daemon are the same; the hardware layer, installer, network handling and defaults are rebuilt for the mini PC. What changed: [Coming from the Raspberry Pi edition](#14-coming-from-the-raspberry-pi-edition).
+This is the mini PC edition of [powerful-firewall-Over-Raspberry-pie-5](https://github.com/RamyRedaM/powerful-firewall-Over-Raspberry-pie-5). The dashboard, policy engine and firewall daemon are the same; the hardware layer, installer, network handling and defaults are rebuilt for the mini PC. What changed: [Coming from the Raspberry Pi edition](#15-coming-from-the-raspberry-pi-edition).
 
 ![Overview dashboard](docs/images/02-overview.png)
 
@@ -21,19 +21,20 @@ This is the mini PC edition of [powerful-firewall-Over-Raspberry-pie-5](https://
 ## Contents
 
 1. [How it works](#1-how-it-works)
-2. [What you need](#2-what-you-need)
+2. [Downloads and shopping list](#2-downloads-and-shopping-list)
 3. [Step-by-step installation](#3-step-by-step-installation)
-4. [First sign-in and setup in the dashboard](#4-first-sign-in-and-setup-in-the-dashboard)
-5. [Dashboard tour](#5-dashboard-tour)
-6. [The status screen](#6-the-status-screen)
-7. [Everyday tasks](#7-everyday-tasks)
-8. [What it can and cannot do](#8-what-it-can-and-cannot-do)
-9. [Recovery and troubleshooting](#9-recovery-and-troubleshooting)
-10. [Try it on any PC (demo mode)](#10-try-it-on-any-pc-demo-mode)
-11. [Tests and performance](#11-tests-and-performance)
-12. [Upgrade, backup, uninstall](#12-upgrade-backup-uninstall)
-13. [Repository layout](#13-repository-layout)
-14. [Coming from the Raspberry Pi edition](#14-coming-from-the-raspberry-pi-edition)
+4. [Step-by-step setup in the dashboard](#4-step-by-step-setup-in-the-dashboard)
+5. [Running it day to day](#5-running-it-day-to-day)
+6. [Dashboard tour](#6-dashboard-tour)
+7. [The status screen](#7-the-status-screen)
+8. [Everyday tasks](#8-everyday-tasks)
+9. [What it can and cannot do](#9-what-it-can-and-cannot-do)
+10. [Recovery and troubleshooting](#10-recovery-and-troubleshooting)
+11. [Try it on any PC (demo mode)](#11-try-it-on-any-pc-demo-mode)
+12. [Tests and performance](#12-tests-and-performance)
+13. [Upgrade, backup, uninstall](#13-upgrade-backup-uninstall)
+14. [Repository layout](#14-repository-layout)
+15. [Coming from the Raspberry Pi edition](#15-coming-from-the-raspberry-pi-edition)
 
 ---
 
@@ -96,61 +97,128 @@ No. In a 12-device simulation (3 laptops, 3 iPads, 4 phones, 2 IPTV boxes) with 
 
 ---
 
-## 2. What you need
+## 2. Downloads and shopping list
 
-**Hardware**
-- The mini PC (or any x86-64 mini PC with two Ethernet ports; see [docs/hardware.md](docs/hardware.md))
-- **Gateway mode (recommended):** a Wi-Fi router or mesh that supports **Access Point / bridge mode**, or a separate access point
-- Two **Cat5e or Cat6** Ethernet cables
-- A USB stick (4 GB or more) to install Linux
-- For installation: a keyboard and a monitor on the mini PC (HDMI, DisplayPort or USB-C)
-- Optional: a small monitor kept on the mini PC for the status screen
-- Optional: a UPS. In gateway mode, no mini PC means no internet
+Everything you need, in the order you need it. Nothing else has to be downloaded by hand: the installer fetches the rest.
 
-**Access**
-- Your ISP router's admin page and password
-- A computer to SSH from (or work directly on the mini PC's keyboard and screen)
+### 2.1 Hardware checklist
 
-**Important:** the mini PC runs its own DNS server on port 53 and becomes your home router. Install on the mini PC alone, not on a computer you use for other things. Installing Linux **erases Windows** if the box came with it.
+| # | Item | Needed for | Notes |
+|---|---|---|---|
+| 1 | The mini PC (origimagic C4 Air or similar, two Ethernet ports) with its power brick | Everything | [docs/hardware.md](docs/hardware.md) |
+| 2 | USB stick, 4 GB or larger | Installing Linux | It is erased |
+| 3 | USB keyboard | Installation and the cutover | Any keyboard |
+| 4 | Monitor + cable (HDMI, DisplayPort or USB-C) | Installation; later the status screen | Any monitor |
+| 5 | 2 x Ethernet cables, **Cat5e or Cat6** | WAN and LAN ports | 2-pair cables limit the port to 100 Mbit/s |
+| 6 | Wi-Fi router or mesh with **Access Point / bridge mode**, or a separate access point | Gateway mode | Check its manual for "AP mode" |
+| 7 | A laptop or PC | Downloads, SSH, the dashboard | Windows, macOS or Linux |
+| 8 | Optional: small UPS | Keeps the internet up during short power cuts | |
+| 9 | Optional: small 5 to 10 inch monitor | Permanent status screen | HDMI input |
 
-Full hardware notes, BIOS settings and network chip details: [docs/hardware.md](docs/hardware.md).
+Also have at hand: your **ISP router's admin address and password** (often printed on its label).
+
+### 2.2 Files to download on your laptop (before you start)
+
+| # | What | Where to get it | Why |
+|---|---|---|---|
+| 1 | **Debian 13 "netinst" ISO, amd64** (under 1 GB), and the `SHA256SUMS` file next to it | https://www.debian.org/distrib/netinst (choose **amd64**) | The operating system for the mini PC |
+| 2 | **balenaEtcher** (Windows, macOS, Linux) or **Rufus** (Windows) | https://etcher.balena.io or https://rufus.ie | Writes the ISO to the USB stick |
+| 3 | An **SSH client** | Built into Windows 10/11 (PowerShell / Terminal), macOS and Linux (`ssh`). Optional: PuTTY from https://www.putty.org | To type commands on the mini PC from your laptop |
+| 4 | Optional: an **authenticator app** on your phone (Google Authenticator, Microsoft Authenticator, 1Password) | Your phone's app store | Two-step sign-in to the dashboard |
+
+Alternative OS: **Ubuntu Server 24.04 LTS** (amd64) from https://ubuntu.com/download/server also works; the graphical status screen then falls back to the text version.
+
+### 2.3 Downloaded on the mini PC (by you, then by the installer)
+
+The mini PC needs internet access during installation. In Step 6 you download **this project** onto the mini PC with `git clone` (or download the ZIP from GitHub: green **Code** button > **Download ZIP**). The installer then fetches everything else automatically:
+
+| What | From | Checked how |
+|---|---|---|
+| Debian / Ubuntu packages: `nftables dnsmasq caddy python3 python3-venv python3-pip network-manager ethtool pciutils rfkill curl ca-certificates iproute2 ieee-data conntrack rsync smartmontools nmap` | Your OS package mirror | Signed by the OS (apt) |
+| Network and graphics firmware (Debian): `firmware-realtek firmware-amd-graphics` | Debian `non-free-firmware` | Signed by Debian (apt) |
+| Status screen: `cage chromium fonts-dejavu-core` | Debian package mirror | Signed by Debian (apt) |
+| **AdGuard Home** `AdGuardHome_linux_amd64.tar.gz` + `checksums.txt` | github.com/AdguardTeam/AdGuardHome, latest release | SHA-256 compared with the official checksum; install stops if it does not match |
+| Python packages `fastapi uvicorn python-multipart` ([backend/requirements.txt](backend/requirements.txt)) | PyPI, into `/opt/family-firewall/venv` | pip over HTTPS |
+
+Chart.js and the dashboard font are already inside the repository (no CDN at run time). The AdGuard Home block lists are fetched by AdGuard Home itself once it runs.
 
 ---
 
 ## 3. Step-by-step installation
 
-The install has two phases. **Phase 1 changes nothing on your network** and can be done any time. **Phase 2 (cutover)** switches your home over and takes about 20 minutes. Plan it for a quiet moment.
+The install has two phases. **Phase 1 (Steps 1 to 8) changes nothing on your home network** and can be done any time. **Phase 2 (Steps 9 to 11, the cutover)** switches your home over and takes about 20 minutes. Plan it for a quiet moment. Each step lists the actions, then what you should see.
 
-### Step 1. BIOS settings
+### Step 1. Check the ISO you downloaded (laptop, 2 minutes)
 
-Connect keyboard and monitor, power on, and press **Del** (or **F7**) to enter the BIOS. Set **Restore on AC power loss = Power On**, so the house gets its internet back by itself after a power cut. Save and exit. Details: [docs/hardware.md](docs/hardware.md#bios--uefi-settings-once-before-installing-linux).
+On your laptop, in the folder with the ISO and `SHA256SUMS`:
 
-### Step 2. Install Debian
+```powershell
+# Windows PowerShell
+Get-FileHash .\debian-13*-amd64-netinst.iso -Algorithm SHA256
+```
+```bash
+# macOS / Linux
+shasum -a 256 debian-13*-amd64-netinst.iso
+```
 
-1. On your computer, download the **Debian 13 netinst** image for **amd64** from debian.org, and write it to the USB stick with **balenaEtcher** or **Rufus**.
-2. Plug the USB stick into the mini PC, connect **one** Ethernet port to your router, power on and press **F7** (or the boot-menu key shown at start-up) to boot from USB.
-3. In the installer:
-   - Hostname: `firewall`
-   - Root password: leave **empty** (your user gets `sudo`)
-   - Your username and a strong password (your Linux login, separate from the dashboard)
-   - Timezone: yours, for example `Asia/Dubai`
-   - Partitioning: **Guided, use entire disk** (the 256 GB SSD)
-   - Software selection: untick **Debian desktop environment** and **GNOME**, tick **SSH server** and **standard system utilities**
-4. Remove the USB stick and reboot.
+**You should see** the same long number as the matching line in `SHA256SUMS`. If not, download the ISO again.
 
-> Ubuntu Server 24.04 LTS also works (it uses netplan; the cutover handles that). The graphical status screen needs Debian; on Ubuntu the installer sets up the text version.
+### Step 2. Write the USB stick (laptop, 5 minutes)
 
-### Step 3. Connect and update
+1. Open **balenaEtcher** > **Flash from file** > pick the ISO > **Select target** > your USB stick > **Flash**.
+   (Rufus: Device = the USB stick, Boot selection = the ISO, Partition scheme = **GPT**, Target = **UEFI**, Start, accept "Write in ISO image mode".)
+2. Eject the stick.
 
-Find the mini PC's current address in your router's device list (or on its own screen: `ip -4 addr`), then from your computer:
+### Step 3. BIOS settings (mini PC, 3 minutes)
+
+1. Connect keyboard, monitor and power to the mini PC. Do not insert the USB stick yet.
+2. Power on and tap **Del** (some models: **F7** or **F2**) until the BIOS opens.
+3. Set **Restore on AC power loss** (may be called "Power on after power failure" or "AC Power Loss") to **Power On**.
+4. Optional: set **Wake on LAN** to Disabled.
+5. **Save and exit** (usually **F10**).
+
+Details and other settings: [docs/hardware.md](docs/hardware.md#bios--uefi-settings-once-before-installing-linux).
+
+### Step 4. Install Debian (mini PC, 20 to 30 minutes)
+
+1. Plug **one** Ethernet cable from either mini PC port into your current router (the installer downloads packages).
+2. Insert the USB stick, power on and tap **F7** (or the boot-menu key shown at start-up; some models use **F11** or **F12**). Pick the **USB stick** (the "UEFI:" entry).
+3. Choose **Graphical install** and answer:
+
+| Screen | Answer |
+|---|---|
+| Language / location / keyboard | Yours, for example English, United Arab Emirates, American English |
+| Network interface | The port that has the cable (the one whose link is up). If asked for firmware, choose **Yes** |
+| Hostname | `firewall` |
+| Domain name | leave empty |
+| Root password | leave **empty** (your user then gets `sudo`) |
+| Full name / username / password | Your choice. This is the Linux login, separate from the dashboard. Write it down |
+| Time zone | Yours, for example `Asia/Dubai` (Debian may ask for a region first) |
+| Partitioning | **Guided - use entire disk** > the internal SSD > **All files in one partition** > **Finish** > **Yes** |
+| Package manager mirror | A mirror near you (for the UAE: any nearby, or `deb.debian.org`) |
+| Software selection | **Untick** "Debian desktop environment" and "GNOME". **Tick** "SSH server" and "standard system utilities" |
+
+4. When it says **Installation complete**, remove the USB stick and press **Continue**. The mini PC reboots to a text login prompt.
+
+**You should see** `firewall login:` on the monitor. Sign in with your username and password, then type `ip -4 addr` and note the address after `inet` on the Ethernet port (for example `192.168.1.40`).
+
+> If this mini PC shipped with Windows, Step 4 erases it.
+
+### Step 5. Connect from your laptop and update (5 to 10 minutes)
+
+From your laptop (same network as the mini PC):
 
 ```bash
-ssh youruser@<address>
+ssh youruser@192.168.1.40          # the address you noted in Step 4
 sudo apt update && sudo apt full-upgrade -y
 sudo reboot
 ```
 
-### Step 4. Get the code
+Wait one minute, then connect again with the same `ssh` command.
+
+> You can also do every step directly on the mini PC's keyboard and monitor instead of SSH.
+
+### Step 6. Download this project onto the mini PC (1 minute)
 
 ```bash
 sudo apt install -y git
@@ -158,7 +226,9 @@ git clone https://github.com/RamyRedaM/Powerful-Firewall-Over-Mini-PC.git minipc
 cd minipc-family-firewall
 ```
 
-### Step 5. Run the preflight check (read-only)
+**You should see** `Cloning into 'minipc-family-firewall'... done.` and `ls` shows `installer`, `backend`, `docs` and the other folders.
+
+### Step 7. Run the preflight check (read-only, 1 minute)
 
 ```bash
 sudo ./installer/preflight.sh
@@ -186,17 +256,15 @@ Summary
   0 problem(s), 1 item(s) to check.
 ```
 
-(Your port names, chip and speeds may differ. A port connected to a Gigabit router shows 1000 Mb/s; that is normal.)
+Your port names, chip and speeds may differ; a port connected to a Gigabit router shows 1000 Mb/s, which is normal. **Fix anything marked FAIL** before continuing. A `CHECK` about IPv6 or the clock is fine at this stage.
 
-Fix anything marked FAIL before continuing.
-
-### Step 6. Install (phase 1, safe)
+### Step 8. Install the firewall (phase 1, safe, 5 to 10 minutes)
 
 ```bash
 sudo ./installer/install.sh
 ```
 
-The installer lists the Ethernet ports, marks the one cabled to your router today, and asks a few questions. Press Enter to accept the defaults in brackets:
+The installer lists the Ethernet ports, marks the one cabled to your router today, and asks a few questions. **Press Enter to accept each default** in brackets unless you know you need something else:
 
 ```text
 ==> 2/10  Configuration
@@ -212,22 +280,43 @@ The installer lists the Ethernet ports, marks the one cabled to your router toda
     DHCP pool end [192.168.1.220]:
     Timezone for schedules [Asia/Dubai]:
     If rules fail to load at boot: closed (kids offline) or open (house online) [closed]:
+...
+    Install the status screen (kiosk) for a monitor on HDMI / DisplayPort / USB-C? (yes/no) [yes]:
 ```
 
-The port cabled to your router today becomes **WAN** (it stays on the ISP router), the other becomes **LAN**. It then installs the packages and firmware, AdGuard Home (download verified against the official checksum), the firewall daemon, the dashboard, the 2.5G port tuning and the status screen, turns the unused Wi-Fi and Bluetooth radios off, and ends with:
+| Question | What to answer |
+|---|---|
+| Topology | `gateway` if your Wi-Fi router or mesh has Access Point mode, otherwise `single` |
+| WAN interface | The port that stays cabled to the ISP router (suggested: the one cabled today) |
+| LAN interface | The other port. It will go to your access point |
+| Static IP | Keep `192.168.1.53` unless your home already uses that address |
+| LAN subnet / DHCP pool | Keep the defaults |
+| Fail mode | `closed` for children's safety, `open` if internet must never stop |
+| Status screen | `yes` if a monitor stays connected |
+
+It then installs the packages and firmware, AdGuard Home, the firewall daemon, the dashboard, the 2.5G port tuning and the status screen, turns the unused Wi-Fi and Bluetooth radios off, and ends with:
 
 ```text
+==> 10/10  Check
+    running  ff-policyd
+    running  ff-web
+    running  AdGuardHome
+
 Phase 1 complete. Your network has not been changed yet.
   Next: sudo ff-cutover
 ```
 
-Your answers are stored in `/etc/family-firewall/firewall.env` ([example](config/firewall.env.example)).
+Your answers are saved in `/etc/family-firewall/firewall.env` ([example with every setting explained](config/firewall.env.example)). The full log is in `/var/log/family-firewall-install.log`.
 
 > **About the fail mode.** *Closed* means if the saved rules cannot be loaded at boot, managed devices get no internet until you fix it (children cannot get around a broken firewall, but the house is offline). *Open* keeps the internet up without restrictions. You can change it later in `firewall.env`.
 
-### Step 7. Cutover (phase 2, changes your network)
+Reboot once so the firmware and port tuning load cleanly: `sudo reboot`.
 
-Do this step at the mini PC with its keyboard and monitor. Show the checklist and status at any time with:
+### Step 9. Cutover: prepare (phase 2 starts here)
+
+**Do Steps 9 to 11 at the mini PC with its keyboard and monitor.** Addresses change during these steps, so SSH sessions drop.
+
+Show the checklist and current status at any time:
 
 ```bash
 sudo ff-cutover
@@ -235,72 +324,90 @@ sudo ff-cutover
 
 **Gateway mode**
 
-1. **Tell the ports apart.** `sudo ff-cutover blink` flashes the WAN port's lights for 10 seconds. Label the two ports.
-2. **Prepare the ISP router** (admin page, often http://192.168.1.1):
-   - Change its **LAN address to 192.168.100.1** (subnet 192.168.100.0/24) so it no longer clashes with your home network. Keep its DHCP **on**: it now only serves the mini PC.
-   - Turn **its Wi-Fi off**.
-   - Save. Its address is now 192.168.100.1.
-3. **Prepare your Wi-Fi router or mesh:** switch it to **Access Point / bridge mode** (its DHCP turns off with it).
-4. **Give the mini PC its addresses**
+1. **Tell the two ports apart:**
    ```bash
-   sudo ff-cutover ip
+   sudo ff-cutover blink
    ```
-   Type `YES`. The LAN port gets 192.168.1.53, the WAN port takes its address from the ISP router. If you are on SSH, the session drops.
-5. **Cables:** ISP router LAN port to the mini PC's **WAN port**. The mini PC's **LAN port** to the access point's LAN/uplink port.
-6. **Confirm within 5 minutes**, otherwise the old settings come back by themselves:
-   ```bash
-   sudo ff-confirm-network
-   ```
-7. **Turn on DHCP for your home**
-   ```bash
-   sudo ff-cutover dhcp
-   ```
-8. **Reconnect devices.** Turn Wi-Fi off and on on each phone, tablet and laptop (TVs and consoles: restart them). They now receive gateway and DNS 192.168.1.53 and appear on the Devices page.
+   The **WAN** port's lights flash for 10 seconds. Put a sticker "WAN" on it and "LAN" on the other.
+2. **ISP router** (from a laptop on its Wi-Fi, admin page often http://192.168.1.1):
+   - Change its **LAN IP address to 192.168.100.1**, subnet mask 255.255.255.0. Keep its **DHCP server on** (it will only serve the mini PC).
+   - Turn **its Wi-Fi off** (2.4 GHz and 5 GHz).
+   - Optional, recommended: turn **IPv6 on the LAN** off.
+   - Save. The router restarts with its new address.
+3. **Your Wi-Fi router or mesh:** switch it to **Access Point / bridge mode** (its DHCP turns off with it). Keep its Wi-Fi name and password so devices reconnect by themselves.
 
 **Single-port mode**
 
-1. `sudo ff-cutover ip`, reconnect to `ssh youruser@192.168.1.53`, `sudo ff-confirm-network`
-2. On the router: make sure nothing else uses 192.168.1.53, turn **off** its **DHCP server**, turn **off IPv6 on the LAN**. Save.
-3. `sudo ff-cutover dhcp`, then reconnect devices.
+1. ISP router admin page ready (often http://192.168.1.1). Nothing to change yet.
 
-**Undo:** turn the router's DHCP back on (and its Wi-Fi, and the access point back to router mode in gateway mode), then `sudo ff-cutover undo-dhcp`. Full details: [docs/network-topology.md](docs/network-topology.md).
+### Step 10. Cutover: switch over
 
-### Step 8. Check
+**Gateway mode**
 
-```bash
-sudo ff-status
-```
+1. Give the mini PC its addresses:
+   ```bash
+   sudo ff-cutover ip
+   ```
+   Type `YES`. The LAN port gets **192.168.1.53**, the WAN port takes its address from the ISP router.
+2. **Cables:** ISP router LAN port to the mini PC **WAN** port. Mini PC **LAN** port to the access point's uplink / LAN port.
+3. **Confirm within 5 minutes**, otherwise the old settings come back by themselves:
+   ```bash
+   sudo ff-confirm-network
+   ```
+   You should see: `New network settings kept.`
+4. Turn on DHCP for the home network:
+   ```bash
+   sudo ff-cutover dhcp
+   ```
+   Type `YES`. You should see: `DHCP running.`
 
-```text
-ff-policyd     active
-ff-web         active
-AdGuardHome    active
-dnsmasq        active
-caddy          active
-ff-kiosk       active
-NetworkManager active
+**Single-port mode**
 
-Firewall table: loaded
-IPv4 forward:   1
-DHCP leases:    14
-CPU temperature: 46.9 C
-Port enp2s0     up, 2500 Mb/s
-Port enp1s0     up, 1000 Mb/s
-```
+1. `sudo ff-cutover ip`, type `YES`. Reconnect with `ssh youruser@192.168.1.53` (or stay on the keyboard), then `sudo ff-confirm-network`.
+2. On the ISP router: make sure nothing else uses 192.168.1.53, turn **off** its **DHCP server**, turn **off IPv6 on the LAN**. Save.
+3. `sudo ff-cutover dhcp`, type `YES`.
+
+### Step 11. Reconnect the devices and verify
+
+1. On each phone, tablet and laptop, turn Wi-Fi **off and on** (TVs, consoles and IPTV boxes: restart them).
+2. On one device, open the Wi-Fi details: **Router / Gateway** and **DNS** should both be **192.168.1.53**.
+3. Open a website: it loads.
+4. On the mini PC:
+   ```bash
+   sudo ff-cutover          # every line should say "done"
+   sudo ff-status
+   ```
+   ```text
+   ff-policyd     active
+   ff-web         active
+   AdGuardHome    active
+   dnsmasq        active
+   caddy          active
+   ff-kiosk       active
+   NetworkManager active
+
+   Firewall table: loaded
+   IPv4 forward:   1
+   DHCP leases:    14
+   CPU temperature: 46.9 C
+   Port enp2s0     up, 2500 Mb/s
+   Port enp1s0     up, 1000 Mb/s
+   ```
+5. The status screen on the mini PC's monitor shows **Internet online** with green Firewall, DNS filter and DHCP dots.
+
+**Undo the cutover at any time:** gateway mode: cable the access point back to the ISP router, put it back in router mode (or turn the ISP router's Wi-Fi on), then `sudo ff-cutover undo-dhcp`. Single-port mode: turn the router's DHCP back on, then `sudo ff-cutover undo-dhcp`. Full details: [docs/network-topology.md](docs/network-topology.md).
 
 ---
 
-## 4. First sign-in and setup in the dashboard
+## 4. Step-by-step setup in the dashboard
 
-### 4.1 Open the dashboard
+Do these once, in this order. Every step shows the screen you will see.
 
-On a phone or computer **connected to your home Wi-Fi**, open:
+### 4.1 Open the dashboard and sign in
 
-**https://192.168.1.53**
+On a phone or computer **connected to your home Wi-Fi**, open **https://192.168.1.53**.
 
 The first time, the browser warns that the certificate is not trusted. That is expected: the mini PC made its own certificate. Choose *Advanced > Continue* (Chrome/Edge) or *Show details > visit this website* (Safari). To remove the warning for good, install the mini PC's certificate on your devices ([docs/security-model.md](docs/security-model.md#https-certificate)).
-
-![Sign in](docs/images/01-login.png)
 
 Sign in with:
 
@@ -308,38 +415,162 @@ Sign in with:
 |---|---|
 | `admin` | `Firewall` |
 
+![Sign in](docs/images/01-login.png)
+
 ### 4.2 Change the password (do this first)
 
-Until you change it, every page shows a banner, and the dashboard takes you to **Settings** after sign-in. Pick at least 10 characters with three of: lowercase, uppercase, digits, symbols. You can also turn on **two-step sign-in** (authenticator app) on the same page.
+The dashboard opens **Settings** and shows a banner on every page until you do this. Fill in the current password (`Firewall`), then a new one with at least 10 characters and three of: lowercase, uppercase, digits, symbols. Click **Change password**.
+
+![Change password](docs/images/26-change-password.png)
+
+Optional, recommended: in the same page, **Two-step sign-in > Set up two-step sign-in**, scan the QR code with your authenticator app, type the 6-digit code and click **Turn on**.
 
 ![Settings](docs/images/12-settings.png)
 
 ### 4.3 Protect your own devices
 
-Open **Devices**, click your own phone and laptop, tick **Protected admin device** and save. Protected devices can never be paused or filtered, so you cannot lock yourself out. Emergency lockdown requires at least one.
+1. Click **Devices** in the left menu. Every device that reconnected in Step 11 is listed.
+2. Click **your own phone**, tick **Protected admin device**, click **Save identity**. Repeat for your laptop.
 
-### 4.4 Name devices, add people, set groups
+Protected devices can never be paused or filtered, so you cannot lock yourself out. Emergency lockdown requires at least one.
 
-1. **People & groups**: add each family member. Built-in groups are *Children, Adults, Guests, IoT*.
-2. For each device: friendly name, type, person and group. The table at the bottom of *People & groups* lets you assign many devices quickly.
+![Devices](docs/images/03-devices.png)
+
+### 4.4 Add the people in your family
+
+1. Click **People & groups** > **Add person**.
+2. Type a name (for example `Omar`), pick a colour, click **Save**. Repeat for each family member.
+
+![Add person](docs/images/20-add-person.png)
+
+### 4.5 Give every device a name, an owner and a group
+
+1. Still on **People & groups**, scroll to **Assign devices**.
+2. For each device pick the **person** and the **group**: *Children*, *Adults*, *Guests* or *IoT*. Changes save straight away.
+3. To rename a device, open it from **Devices**, edit **Friendly name** and **Type**, click **Save identity**.
 
 ![People and groups](docs/images/14-people-groups.png)
 
-### 4.5 Reserve addresses and handle private MACs
+### 4.6 Reserve an address for each child's device
 
-On each device page click **Reserve an address** so the device always gets the same IP. Phones use **private (randomized) Wi-Fi addresses** by default; the dashboard marks them. For your children's devices, turn off *Private Wi-Fi address* (iPhone: Settings > Wi-Fi > (i) > Private Wi-Fi Address: Off; Android: Wi-Fi > network > Privacy > Use device MAC) so the device keeps one identity. If a device shows up twice after its address changed, use **Merge** on its page.
+1. **Devices** > click the device > **Reserve an address** > keep the suggested address > **Reserve**.
+2. On the child's phone, turn off the **private Wi-Fi address** for your network so it keeps one identity (iPhone: Settings > Wi-Fi > (i) > Private Wi-Fi Address: Off; Android: Wi-Fi > network > Privacy > Use device MAC). If the device then shows up twice, open the old entry and use **Merge into another record**.
+
+![Reserve an address](docs/images/19-reserve-address.png)
+
+The device page then shows the **Effective policy**: what applies right now and why, the next scheduled change, and **Verify now**, which checks that the live firewall and DNS filter really hold the rule.
 
 ![Device detail](docs/images/04-device-detail.png)
 
-The **Effective policy** panel explains exactly what applies to the device right now and why, the next scheduled change, and the enforcement status: *Configured*, then *Applied*, then **Verify now** checks the live firewall and DNS filter actually hold the rule.
+### 4.7 Decide what happens with unknown devices
 
-### 4.6 Decide what happens with unknown devices
+**Settings > Rules and protection > New devices that nobody has confirmed**: *Allow internet, alert me* (default) or *Block internet until I confirm them*. Click **Save**.
 
-**Settings > Rules and protection > New devices that nobody has confirmed**: *Allow internet, alert me* (default) or *Block internet until I confirm them*.
+### 4.8 Create your first schedule (for example, bedtime)
+
+1. **Schedules** > **New schedule**.
+2. Name `Bedtime`. Under **Time windows** click the days (Sun to Thu), set **From** 21:00 and **To** 07:00 (overnight windows are fine). **Save**.
+
+![New schedule](docs/images/21-new-schedule.png)
+
+A schedule does nothing on its own; the next step uses it.
+
+### 4.9 Create an internet rule that uses the schedule
+
+1. **Internet access** > **New internet rule**.
+2. Rule name `Kids bedtime`. **Applies to**: *A group* > *Children*. **What it does**: *Block internet*. **When**: *Bedtime*. Click **Create rule**.
+
+![New internet rule](docs/images/22-internet-rule.png)
+
+### 4.10 Filter content
+
+1. **Content filtering** > **New content rule**.
+2. **Applies to**: *Whole network* (or *A group* > *Children*). Tick **Adult content**, **Malware and phishing**, **Gambling**. **When**: *Always*. Click **Create rule**.
+3. Optional: **Add domain** to always allow a school site (for example `khanacademy.org`) for *Children*.
+
+![New content rule](docs/images/23-content-rule.png)
+
+### 4.11 Block apps and games (optional)
+
+1. **App / service control** > **New app rule**.
+2. Pick the device or group, tick the apps (for example *Roblox*, *Fortnite*, *TikTok*), choose **When** (always or a schedule), click **Create rule**. Each app shows how it is blocked and how reliable that is.
+
+![App rule editor](docs/images/15-rule-editor.png)
+
+### 4.12 Try a pause, then resume
+
+1. **Overview** (or **Internet access**) > **Pause** on a child's device > pick *15 min* > **Pause now**.
+2. On that device, a website no longer loads. Click **Resume** and it works again.
+
+![Pause dialog](docs/images/16-pause-dialog.png)
+
+### 4.13 Know where the emergency switch is
+
+**Internet access** > **Turn lockdown on** takes every device offline except protected admin devices. It asks for confirmation first. Click **Turn lockdown off** to end it.
+
+![Lockdown confirmation](docs/images/24-lockdown-confirm.png)
+
+### 4.14 Add a second account (optional)
+
+**Settings > Users > Add user**: a *Viewer* can see dashboards but cannot change rules; an *Admin* can do everything.
+
+![Add user](docs/images/25-add-user.png)
+
+### 4.15 Check system health
+
+**System health** should show every service **OK**, both ports **up** with their speed (2.5 Gb/s to a 2.5G device, 1 Gb/s to a Gigabit router), and a normal CPU temperature.
+
+![System health](docs/images/13-system-health.png)
+
+Setup is complete. The **Overview** page is now your home screen:
+
+![Overview](docs/images/02-overview.png)
 
 ---
 
-## 5. Dashboard tour
+## 5. Running it day to day
+
+The firewall starts by itself at power-on; nothing has to be started by hand. These are the commands for checking and maintaining it (on the mini PC's keyboard, or `ssh youruser@192.168.1.53`).
+
+| I want to... | Command |
+|---|---|
+| See if everything is running | `sudo ff-status` |
+| See the cutover / network checklist | `sudo ff-cutover` |
+| Restart the dashboard | `sudo systemctl restart ff-web` |
+| Restart the firewall daemon (rules reload from disk) | `sudo systemctl restart ff-policyd` |
+| Restart the DNS filter | `sudo systemctl restart AdGuardHome` |
+| Restart DHCP | `sudo systemctl restart dnsmasq` |
+| Restart the status screen | `sudo systemctl restart ff-kiosk` (text version: `ff-kiosk-tty`) |
+| Read the logs of a service | `journalctl -u ff-web -n 100` (or `ff-policyd`, `AdGuardHome`, `dnsmasq`, `caddy`, `ff-kiosk`) |
+| Follow logs live | `journalctl -u ff-web -u ff-policyd -f` |
+| Show the live firewall rules | `sudo nft list table inet ff` |
+| Show DHCP leases | `cat /var/lib/misc/dnsmasq.leases` |
+| Back up now | `sudo ff-backup` |
+| Restore a backup | `sudo ff-restore /var/lib/family-firewall/backups/<file>.json` |
+| Internet down, dashboard unreachable | `sudo ff-recover open` |
+| Forgot the dashboard password | `sudo ff-reset-password` |
+| Reboot the mini PC | `sudo reboot` (back online in about a minute) |
+| Shut it down | `sudo poweroff` (gateway mode: the house is offline until it is back) |
+
+| Where things live | Path |
+|---|---|
+| Your settings | `/etc/family-firewall/firewall.env` |
+| Installed program | `/opt/family-firewall` |
+| Database, backups, state | `/var/lib/family-firewall` |
+| Install log | `/var/log/family-firewall-install.log` |
+| Cutover log | `/var/log/family-firewall-cutover.log` |
+
+| Web address (from home Wi-Fi) | What |
+|---|---|
+| https://192.168.1.53 | Dashboard |
+| https://192.168.1.53/api/docs | API documentation |
+| https://192.168.1.53:8443 | AdGuard Home's own page, for advanced troubleshooting (user `ffadmin`, password = `FF_ADGUARD_PASS` in `firewall.env`) |
+
+To change a setting in `firewall.env` (for example the fail mode): edit it with `sudo nano /etc/family-firewall/firewall.env`, then run `sudo ./installer/install.sh` again from the project folder (it keeps your data). More: [docs/operations.md](docs/operations.md).
+
+---
+
+## 6. Dashboard tour
 
 ### Overview
 Status band (internet, live bandwidth, data used today, DNS blocks, restricted devices), the **household board** with every person's devices and their live state, upcoming schedule changes, alerts and mini PC health. Tap **Pause** on any tile.
@@ -400,7 +631,7 @@ Alerts cover new or unknown devices, address conflicts, internet down/up, DNS or
 
 ---
 
-## 6. The status screen
+## 7. The status screen
 
 The installer sets up a full-screen health board on the mini PC's monitor (no sign-in, read-only, served only to the mini PC itself). It shows internet status and uptime, live download and upload, devices online, devices paused, blocked lookups, data used today, CPU, temperature, SSD and RAM, and the state of the firewall, DNS filter and DHCP.
 
@@ -414,7 +645,7 @@ Paused device names are hidden on the screen by default (privacy); turn them on 
 
 ---
 
-## 7. Everyday tasks
+## 8. Everyday tasks
 
 | I want to... | Do this |
 |---|---|
@@ -432,7 +663,7 @@ Rules are evaluated in this order: **protected admin device** > **emergency lock
 
 ---
 
-## 8. What it can and cannot do
+## 9. What it can and cannot do
 
 Read [docs/limitations.md](docs/limitations.md). Short version:
 
@@ -450,7 +681,7 @@ The firewall does **not** decrypt HTTPS and does not capture page contents.
 
 ---
 
-## 9. Recovery and troubleshooting
+## 10. Recovery and troubleshooting
 
 **The internet is down for everyone and the dashboard does not open.** On the mini PC (keyboard + screen, or SSH to 192.168.1.53):
 
@@ -475,7 +706,7 @@ More: [docs/recovery.md](docs/recovery.md), [docs/operations.md](docs/operations
 
 ---
 
-## 10. Try it on any PC (demo mode)
+## 11. Try it on any PC (demo mode)
 
 Runs the real dashboard, policy engine and scheduler with simulated devices and traffic. Nothing touches your network.
 
@@ -490,7 +721,7 @@ Open http://127.0.0.1:8080 and sign in with `admin` / `Firewall`. The status scr
 
 ---
 
-## 11. Tests and performance
+## 12. Tests and performance
 
 ```bash
 pip install -r requirements-dev.txt
@@ -503,7 +734,7 @@ The enforcement test builds a miniature home network out of Linux network namesp
 
 ---
 
-## 12. Upgrade, backup, uninstall
+## 13. Upgrade, backup, uninstall
 
 ```bash
 cd ~/minipc-family-firewall && git pull
@@ -516,7 +747,7 @@ sudo ./installer/install.sh            # re-runs safely, keeps your config and d
 
 ---
 
-## 13. Repository layout
+## 14. Repository layout
 
 ```text
 Powerful-Firewall-Over-Mini-PC/
@@ -540,7 +771,7 @@ API documentation is generated live at **https://192.168.1.53/api/docs** (OpenAP
 
 ---
 
-## 14. Coming from the Raspberry Pi edition
+## 15. Coming from the Raspberry Pi edition
 
 | | Raspberry Pi 5 edition | Mini PC edition |
 |---|---|---|

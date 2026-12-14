@@ -70,6 +70,33 @@ def main():
         pg.locator("[data-pause]").first.click()
         pg.wait_for_timeout(500)
         pg.screenshot(path=str(OUT / "16-pause-dialog.png"))
+        pg.keyboard.press("Escape")
+        pg.reload()
+        # dialogs used in the step-by-step setup guide (README section 4)
+        def dialog(name, route, selector, wait=900, pick=None):
+            pg.goto(f"{BASE}/{route}")
+            pg.wait_for_timeout(wait)
+            if pick:
+                pg.locator("tr[data-id]", has_text=pick).first.click()
+                pg.wait_for_timeout(1200)
+            pg.click(selector)
+            pg.wait_for_timeout(700)
+            pg.screenshot(path=str(OUT / f"{name}.png"))
+            pg.keyboard.press("Escape")
+            pg.reload()
+            pg.wait_for_timeout(300)
+
+        dialog("19-reserve-address", "#/devices", "#reserve", pick="Lina's phone")
+        dialog("20-add-person", "#/people", "#addp")
+        dialog("21-new-schedule", "#/schedules", "#add")
+        dialog("22-internet-rule", "#/internet", "#newrule")
+        dialog("23-content-rule", "#/content", "#newrule")
+        dialog("24-lockdown-confirm", "#/internet", "#emerg")
+        dialog("25-add-user", "#/settings", "#adduser")
+        # settings: the password and two-step sign-in panels only
+        pg.goto(f"{BASE}/#/settings")
+        pg.wait_for_timeout(1000)
+        pg.locator("section.panel", has=pg.locator("#pw")).first.screenshot(path=str(OUT / "26-change-password.png"))
         # mobile
         m = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         m.add_cookies(ctx.cookies())
