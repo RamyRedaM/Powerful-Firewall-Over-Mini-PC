@@ -1,0 +1,9 @@
+# Canary domains answered with NXDOMAIN for every device (from Smart PieHOLE, piehole/services.py).
+# Browsers and phones check these names to learn that the network does not allow them to
+# bypass the local DNS filter:
+#   use-application-dns.net : Firefox switches its automatic DNS-over-HTTPS off
+#   mask.icloud.com, mask-h2.icloud.com : iPhones, iPads and Macs switch iCloud Private Relay off
+# Remove a line to stop sending that signal, then: sudo ff-blocklists sync
+use-application-dns.net
+mask.icloud.com
+mask-h2.icloud.com

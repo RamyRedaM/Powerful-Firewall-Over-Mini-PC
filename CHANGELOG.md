@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+### Ad blocking from EspHOLE and Smart PieHOLE
+- New `blocklists/` folder: 11 list sources (10 on by default) merged from EspHOLE (`config.h`) and Smart PieHOLE
+  (`piehole.toml`) plus the firewall's starter lists; allowlist from both projects; bypass canaries
+  (Firefox DoH, iCloud Private Relay) from Smart PieHOLE
+- HaGeZi lists in their Adblock edition so AdGuard Home also blocks subdomains
+- Allowlist scoped per device: never re-opens an app, category or domain a parent blocked (verified on AdGuard Home)
+- Dashboard: Content filtering > Ad and tracker block lists (switch lists, rule counts, update now); `ff-blocklists` command
+- Lists kept in step with sources.json + dashboard switches every 15 minutes
+### Full audit (docs/AUDIT.md): 9 findings, all fixed
+- High: setup stopped with HTTP 415 on AdGuard Home 1.0 (empty POST with JSON content type), so installs failed
+- High: the published default password could change rules until it was changed; now only the password can be changed first
+- DNSSEC was never enabled (wrong setting name); AdGuard Home pinned to the tested v1.0.2
+- CSV exports neutralise spreadsheet formulas in device names; API docs need sign-in
+- Activity log now records rule, category, holiday and user deletions and backups; category delete accepts its own id
+- Tests: 96 pytest (every API route), browser sweep of every page and dialog, checks against a real AdGuard Home
 - README: downloads checklist, fully numbered install and cutover steps with expected results,
   step-by-step dashboard setup with a screenshot for every step, day-to-day operations reference
 - 8 new screenshots (reserve address, add person, new schedule, internet rule, content rule, lockdown,

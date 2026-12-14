@@ -28,7 +28,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from . import auth, backup, config, inventory, policy
+from . import auth, backup, blocklists, config, inventory, policy
 from . import schedule as sch
 from .db import DB
 from .integrations import AdGuardError, PolicydError
@@ -100,7 +100,7 @@ def _nightly_backup():
 
 
 app = FastAPI(title="Mini PC Family Firewall API", version="1.0.0", lifespan=lifespan,
-              docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+              docs_url=None, redoc_url=None, openapi_url=None)  # served below, sign-in required
 
 
 @app.middleware("http")
@@ -159,6 +159,9 @@ def current_session(request: Request) -> Optional[dict]:
     return s
 
 
+PW_CHANGE_ALLOWED = {"/api/auth/password", "/api/auth/logout", "/api/auth/totp/setup", "/api/auth/totp/enable"}
+
+
 def require_user(request: Request) -> dict:
     s = current_session(request)
     if not s:
@@ -167,6 +170,9 @@ def require_user(request: Request) -> dict:
         sent = request.headers.get("x-csrf-token", "")
         if not sent or not secrets.compare_digest(sent, s["csrf"]):
             raise HTTPException(403, "Security token missing or expired. Reload the page.")
+        # The default password is printed in the README: until it is changed, the account can only change it.
+        if s["must_change_pw"] and request.url.path not in PW_CHANGE_ALLOWED:
+            raise HTTPException(403, "Change the default password first (Settings > Your password).")
     s["ip"] = client_ip(request)
     return s
 
@@ -906,7 +912,9 @@ def add_holiday(body: HolidayIn, user=Depends(require_admin)):
 
 @app.delete("/api/holidays/{hid}", tags=["schedules"])
 def del_holiday(hid: int, user=Depends(require_admin)):
+    old = db().one("SELECT * FROM schedule_exceptions WHERE id=?", (hid,))
     db().x("DELETE FROM schedule_exceptions WHERE id=?", (hid,))
+    db().audit(user["username"], user["ip"], "holiday.delete", (old or {}).get("date"), old=old)
     kick_reconcile()
     return {"ok": True}
 
@@ -1176,8 +1184,15 @@ def add_custom_category(body: CustomCategoryIn, user=Depends(require_admin)):
 
 
 @app.delete("/api/custom-categories/{cid}", tags=["filtering"])
-def del_custom_category(cid: int, user=Depends(require_admin)):
+def del_custom_category(cid: str, user=Depends(require_admin)):
+    # accepts the id as returned by POST /api/custom-categories ("custom:3") or the bare number
+    num = cid.removeprefix("custom:")
+    if not num.isdigit():
+        raise HTTPException(422, "Unknown category id.")
+    cid = int(num)
+    old = db().one("SELECT * FROM custom_categories WHERE id=?", (cid,))
     db().x("DELETE FROM custom_categories WHERE id=?", (cid,))
+    db().audit(user["username"], user["ip"], "category.delete", (old or {}).get("name"), old=old)
     kick_reconcile()
     return {"ok": True}
 
@@ -1202,8 +1217,111 @@ def add_domain_rule(body: DomainRuleIn, user=Depends(require_admin)):
 
 @app.delete("/api/domain-rules/{rid}", tags=["filtering"])
 def del_domain_rule(rid: int, user=Depends(require_admin)):
+    old = db().one("SELECT * FROM domain_rules WHERE id=?", (rid,))
     db().x("DELETE FROM domain_rules WHERE id=?", (rid,))
+    db().audit(user["username"], user["ip"], f"domain.{(old or {}).get('kind', 'rule')}.delete", (old or {}).get("domain"), old=old)
     kick_reconcile()
+    return {"ok": True}
+
+
+# ============================================================ API docs (signed-in users only) and favicon
+@app.get("/api/openapi.json", include_in_schema=False)
+def openapi_schema(user=Depends(require_user)):
+    return JSONResponse(app.openapi())
+
+
+@app.get("/api/docs", include_in_schema=False)
+def api_docs(request: Request):
+    if not current_session(request):
+        return RedirectResponse("/login", status_code=303)
+    from fastapi.openapi.docs import get_swagger_ui_html
+    return get_swagger_ui_html(openapi_url="/api/openapi.json", title="Family Firewall API")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return RedirectResponse("/static/img/shield.svg", status_code=301)
+
+
+# ============================================================ block lists (EspHOLE + Smart PieHOLE)
+class BlocklistIn(BaseModel):
+    enabled: bool
+
+
+_bl_job = {"running": False, "started": None, "finished": None, "result": None}
+
+
+def _bl_background(kind: str):
+    """List downloads can take minutes: run them off the request thread, one at a time."""
+    if _bl_job["running"]:
+        return False
+
+    def work():
+        _bl_job.update(running=True, started=time.time(), kind=kind, result=None)
+        try:
+            if kind == "refresh":
+                rt().adguard.refresh_filters()
+                res = {"ok": True}
+            else:
+                res = rt().sync_blocklists(force=True)
+        except AdGuardError as exc:
+            res = {"ok": False, "errors": [str(exc)]}
+        _bl_job.update(running=False, finished=time.time(), result=res)
+
+    threading.Thread(target=work, name="ff-blocklists-job", daemon=True).start()
+    return True
+
+
+@app.get("/api/blocklists", tags=["filtering"])
+def list_blocklists(user=Depends(require_user)):
+    want = blocklists.desired(db().get_setting("blocklist_overrides", {}))
+    try:
+        st = rt().adguard.filtering_status()
+        loaded = {f["url"]: f for f in (st.get("filters") or [])}
+        ag_ok = True
+    except AdGuardError:
+        loaded, ag_ok = {}, False
+    lists = []
+    for s in want:
+        f = loaded.get(s["url"])
+        lists.append({k: s[k] for k in ("id", "name", "url", "format", "from", "note", "enabled")} |
+                     {"loaded": None if f is None else {"enabled": bool(f.get("enabled")),
+                                                        "rules_count": f.get("rules_count", 0),
+                                                        "last_updated": f.get("last_updated")}})
+    known = {s["url"] for s in want}
+    extra = [{"name": f.get("name"), "url": f["url"], "enabled": bool(f.get("enabled")),
+              "rules_count": f.get("rules_count", 0)} for u, f in loaded.items() if u not in known]
+    total = sum((x["loaded"] or {}).get("rules_count", 0) for x in lists if x["loaded"] and x["loaded"]["enabled"])
+    return {"lists": lists, "extra": extra, "adguard_ok": ag_ok, "total_rules": total,
+            "update_interval_hours": blocklists.sources()["update_interval_hours"],
+            "allowlist": blocklists.allowlist(), "canaries": blocklists.canaries(),
+            "status": rt().health.get("blocklists"), "job": _bl_job}
+
+
+@app.put("/api/blocklists/{lid}", tags=["filtering"])
+def set_blocklist(lid: str, body: BlocklistIn, user=Depends(require_admin)):
+    ids = {s["id"]: s for s in blocklists.sources()["lists"]}
+    if lid not in ids:
+        raise HTTPException(404, "Unknown block list")
+    ov = dict(db().get_setting("blocklist_overrides", {}))
+    old = bool(ov.get(lid, ids[lid]["enabled"]))
+    if body.enabled == ids[lid]["enabled"]:
+        ov.pop(lid, None)
+    else:
+        ov[lid] = body.enabled
+    db().set_setting("blocklist_overrides", ov)
+    db().audit(user["username"], user["ip"], "blocklist.enable" if body.enabled else "blocklist.disable", lid,
+               old={"enabled": old}, new={"enabled": body.enabled})
+    started = _bl_background("sync")
+    return {"ok": True, "applying": started}
+
+
+@app.post("/api/blocklists/refresh", tags=["filtering"])
+def refresh_blocklists(user=Depends(require_admin)):
+    started = _bl_background("refresh")
+    if not started:
+        raise HTTPException(409, "A block list update is already running")
+    db().audit(user["username"], user["ip"], "blocklist.refresh")
     return {"ok": True}
 
 
@@ -1339,6 +1457,18 @@ def dns_log(device_id: Optional[str] = None, blocked: bool = False, limit: int =
     return {"entries": out}
 
 
+def csv_cell(v):
+    """Device names come from DHCP hostnames that any device can choose. A cell starting with = + - @ (or a tab /
+    carriage return) is run as a formula by Excel and LibreOffice, so it is prefixed with an apostrophe."""
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
+    return v
+
+
+def csv_row(w, row):
+    w.writerow([csv_cell(v) for v in row])
+
+
 # ============================================================ events, audit, reports
 @app.get("/api/events", tags=["events"])
 def list_events(level: Optional[str] = None, category: Optional[str] = None, q: Optional[str] = None,
@@ -1386,7 +1516,7 @@ def report(period: Literal["day", "week"] = "day", format: Literal["json", "csv"
         w = csv.writer(buf)
         w.writerow(["device", "person", "group", "download_bytes", "upload_bytes", "total_bytes", "share_percent"])
         for d in usage["devices"]:
-            w.writerow([d["name"], d["person"] or "", d["group"] or "", d["down"], d["up"], d["total"], d["share"]])
+            csv_row(w, [d["name"], d["person"] or "", d["group"] or "", d["down"], d["up"], d["total"], d["share"]])
         return PlainTextResponse(buf.getvalue(), media_type="text/csv",
                                  headers={"Content-Disposition": f'attachment; filename="ff-usage-{period}.csv"'})
     return {"period": period, "since": since, "generated_at": time.time(), "usage": usage, "dns": dns,
@@ -1401,7 +1531,7 @@ def export_devices(user=Depends(require_admin)):
     w = csv.writer(buf)
     w.writerow(["name", "type", "person", "group", "mac", "ip", "reserved_ip", "hostname", "vendor", "first_seen", "last_seen", "protected"])
     for d in db().q("SELECT * FROM devices ORDER BY name"):
-        w.writerow([d["name"], d["type"], (people.get(d["person_id"]) or {}).get("name", ""),
+        csv_row(w, [d["name"], d["type"], (people.get(d["person_id"]) or {}).get("name", ""),
                     (groups.get(d["group_id"]) or {}).get("name", ""), d["mac"], d["ip"], d["reserved_ip"] or "",
                     d["hostname"], d["vendor"], _iso(d["first_seen"]), _iso(d["last_seen"]), d["protected"]])
     return PlainTextResponse(buf.getvalue(), media_type="text/csv",
@@ -1462,6 +1592,7 @@ def download_backup(user=Depends(require_admin)):
 @app.post("/api/backup/now", tags=["settings"])
 def backup_now(user=Depends(require_admin)):
     p = backup.write_file(db(), CFG.backup_dir, f"manual by {user['username']}")
+    db().audit(user["username"], user["ip"], "backup.save", p.name)
     return {"ok": True, "file": p.name, "size": p.stat().st_size}
 
 

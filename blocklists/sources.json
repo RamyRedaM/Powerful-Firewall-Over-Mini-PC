@@ -1,0 +1,105 @@
+{
+  "_comment": "Ad, tracker and bypass block lists loaded into AdGuard Home by installer/install.sh (scripts/ff_adguard_setup.py). Merged from Ramy Reda's EspHOLE (ESP32-S3) and Smart PieHOLE (Raspberry Pi 5) projects plus the Family Firewall starter lists. Edit 'enabled', then run: sudo ff-blocklists sync. The dashboard (Content filtering > Ad and tracker block lists) can also switch them on and off.",
+  "update_interval_hours": 24,
+  "lists": [
+    {
+      "id": "hagezi-pro",
+      "name": "HaGeZi Multi PRO (ads, trackers, telemetry, scams)",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt",
+      "format": "adblock",
+      "enabled": true,
+      "from": ["EspHOLE", "Smart PieHOLE"],
+      "note": "Same list as EspHOLE's wildcard/pro-onlydomains.txt and Smart PieHOLE's domains/pro.txt, in Adblock format so AdGuard Home also blocks subdomains. About 240,000 domains, updated daily."
+    },
+    {
+      "id": "stevenblack",
+      "name": "StevenBlack unified hosts",
+      "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+      "format": "hosts",
+      "enabled": true,
+      "from": ["EspHOLE", "Smart PieHOLE"],
+      "note": "About 80,000 domains; adds many not in HaGeZi."
+    },
+    {
+      "id": "adaway",
+      "name": "AdAway hosts (mobile ads)",
+      "url": "https://adaway.org/hosts.txt",
+      "format": "hosts",
+      "enabled": true,
+      "from": ["Smart PieHOLE"],
+      "note": "Mobile app ad servers."
+    },
+    {
+      "id": "yoyo",
+      "name": "Peter Lowe's ad and tracking server list",
+      "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext",
+      "format": "hosts",
+      "enabled": true,
+      "from": ["Smart PieHOLE"],
+      "note": "Small, long-running, low false-positive list."
+    },
+    {
+      "id": "youtube-ads",
+      "name": "YouTube ad servers (kboghdady)",
+      "url": "https://raw.githubusercontent.com/kboghdady/youTube_ads_4_pi-hole/master/youtubelist.txt",
+      "format": "domains",
+      "enabled": true,
+      "from": ["EspHOLE"],
+      "note": "About 16,000 googlevideo ad hosts. DNS cannot separate YouTube ads from videos reliably: if videos fail to play on some device, switch this list off."
+    },
+    {
+      "id": "smarttv",
+      "name": "Smart TV ads and tracking (Perflyst)",
+      "url": "https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/SmartTV.txt",
+      "format": "domains",
+      "enabled": true,
+      "from": ["EspHOLE"],
+      "note": "About 500 Samsung, LG, Roku and other TV telemetry and ad domains."
+    },
+    {
+      "id": "hagezi-doh",
+      "name": "HaGeZi encrypted DNS servers (DoH)",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/doh.txt",
+      "format": "adblock",
+      "enabled": true,
+      "from": ["EspHOLE"],
+      "note": "Stops apps and browsers from going around the firewall with their own DNS. Adblock edition of EspHOLE's wildcard/doh-onlydomains.txt."
+    },
+    {
+      "id": "adguard-dns",
+      "name": "AdGuard DNS filter",
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt",
+      "format": "adblock",
+      "enabled": true,
+      "from": ["Family Firewall"],
+      "note": "AdGuard's own DNS ad and tracker filter."
+    },
+    {
+      "id": "hagezi-bypass",
+      "name": "HaGeZi encrypted DNS / VPN / TOR / proxy bypass",
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_52.txt",
+      "format": "adblock",
+      "enabled": true,
+      "from": ["Family Firewall"],
+      "note": "Wider than the DoH list: also known VPN and proxy services children use to get around filters."
+    },
+    {
+      "id": "phishing",
+      "name": "Phishing URL Blocklist (PhishTank and OpenPhish)",
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_30.txt",
+      "format": "adblock",
+      "enabled": true,
+      "from": ["Family Firewall"],
+      "note": "Known phishing sites."
+    },
+    {
+      "id": "goodbyeads-youtube",
+      "name": "GoodbyeAds YouTube (optional extra)",
+      "url": "https://raw.githubusercontent.com/jerryn70/GoodbyeAds/master/Extension/GoodbyeAds-YouTube-AdBlock.txt",
+      "format": "hosts",
+      "enabled": false,
+      "from": ["EspHOLE"],
+      "note": "Optional in EspHOLE too. Off by default; more YouTube breakage risk."
+    }
+  ]
+}

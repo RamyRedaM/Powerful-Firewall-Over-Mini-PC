@@ -71,13 +71,14 @@ function appEditor(a) {
 // ---------------------------------------------------------------- Content filtering
 export async function content(ctx) {
   const draw = async () => {
-    const [cats, pols, rules, L] = await Promise.all([GET("/api/categories"), GET("/api/policies"), GET("/api/domain-rules"), lookups(true)]);
+    const [cats, pols, rules, L, BL] = await Promise.all([GET("/api/categories"), GET("/api/policies"), GET("/api/domain-rules"), lookups(true), GET("/api/blocklists")]);
     if (!ctx.alive()) return;
     const catPols = pols.filter((p) => ["block_categories", "allow_categories", "safe_search"].includes(p.action));
     ctx.main.innerHTML = html`<div class="page-head"><div><h1>Content filtering</h1>
         <p>Category filters work on domain names through the mini PC's DNS filter. They cannot see inside encrypted pages, and new or shared domains may slip through. Plain DNS to other servers is redirected to the mini PC, and DNS-over-TLS is blocked.</p></div>
       <div class="actions">${isAdmin() ? html`<button class="btn" id="newcat">New custom category</button><button class="btn primary" id="newrule">New content rule</button>` : ""}</div></div>
       <section class="panel" style="margin-bottom:16px"><header><h2>Content rules</h2></header><div id="rules"></div></section>
+      ${blocklistPanel(BL)}
       <div class="grid g-main">
         <section class="panel"><header><h2>Categories</h2><span class="small faint">Source and method for each</span></header>
           <div class="table-wrap"><table><thead><tr><th>Category</th><th>How it works</th><th>Source</th><th>Confidence</th></tr></thead><tbody>
@@ -95,6 +96,13 @@ export async function content(ctx) {
     m.querySelector("#rules").innerHTML = ruleRows(catPols).s;
     wireRuleRows(m.querySelector("#rules"), catPols, draw);
     m.querySelector("#newrule")?.addEventListener("click", async () => { if (await ruleEditor(null, { action: "block_categories", only: ["block_categories", "allow_categories", "safe_search"] })) draw(); });
+    m.querySelectorAll("[data-bl]").forEach((c) => c.addEventListener("change", async () => {
+      c.disabled = true;
+      try { const r = await PUT(`/api/blocklists/${c.dataset.bl}`, { enabled: c.checked }); toast(c.checked ? (r.applying ? "Turning the list on: AdGuard Home is downloading it" : "Saved. Applied within 15 minutes") : "List switched off"); }
+      catch (e) { c.checked = !c.checked; toast(e.message, true); }
+      setTimeout(draw, 2500);
+    }));
+    m.querySelector("#blrefresh")?.addEventListener("click", async (e) => { await act(e.target, () => POST("/api/blocklists/refresh"), "Downloading every list again. This takes a minute or two"); setTimeout(draw, 4000); });
     m.querySelectorAll("[data-dd]").forEach((b) => b.addEventListener("click", async () => { await act(b, () => DEL(`/api/domain-rules/${b.dataset.dd}`), "Removed"); draw(); }));
     m.querySelectorAll("[data-dc]").forEach((b) => b.addEventListener("click", async () => {
       if (await confirmBox("Delete category", "Rules that use it will no longer block these domains.", "Delete")) { await DEL(`/api/custom-categories/${b.dataset.dc}`); draw(); }
@@ -120,6 +128,28 @@ export async function content(ctx) {
     });
   };
   await draw();
+}
+
+function blocklistPanel(B) {
+  const n = (v) => (v || 0).toLocaleString();
+  const busy = B.job?.running;
+  return html`<section class="panel" style="margin-bottom:16px"><header><h2>Ad and tracker block lists</h2>
+      ${isAdmin() ? html`<button class="btn sm" id="blrefresh" ${busy ? "disabled" : ""}>${busy ? "Updating..." : "Update lists now"}</button>` : ""}</header>
+    <p class="small muted">The lists from your EspHOLE and Smart PieHOLE ad blockers, loaded into the mini PC's DNS filter for every device. ${n(B.total_rules)} blocking rules active, refreshed every ${B.update_interval_hours} h.${B.adguard_ok ? "" : html` <span class="conf-low">DNS filter not reachable: showing the configured lists only.</span>`}</p>
+    <div class="table-wrap"><table><thead><tr><th>List</th><th>From</th><th class="num">Rules</th><th>Updated</th><th>On</th></tr></thead><tbody>
+    ${B.lists.map((l) => html`<tr><td><b>${l.name}</b><span class="sub small faint">${l.note}</span></td>
+      <td>${l.from.map((f) => html`<span class="tag">${f}</span> `)}</td>
+      <td class="num">${l.loaded ? n(l.loaded.rules_count) : html`<span class="faint">${l.enabled ? "pending" : "-"}</span>`}</td>
+      <td class="small muted">${l.loaded?.last_updated ? ago(Date.parse(l.loaded.last_updated) / 1000) : "-"}</td>
+      <td>${isAdmin() ? html`<label class="check"><input type="checkbox" data-bl="${l.id}" ${l.enabled ? "checked" : ""} aria-label="${l.name}"></label>` : (l.enabled ? "On" : "Off")}</td></tr>`)}
+    ${B.extra.map((f) => html`<tr><td><b>${f.name}</b><span class="sub small faint">Added in AdGuard Home directly</span></td><td><span class="tag">AdGuard Home</span></td><td class="num">${n(f.rules_count)}</td><td>-</td><td>${f.enabled ? "On" : "Off"}</td></tr>`)}
+    </tbody></table></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><h3 class="small">Never blocked by these lists</h3><p class="small faint">Your own app and domain rules still win for a device.</p><div>${B.allowlist.map((d) => html`<span class="tag">${d}</span> `)}</div></div>
+      <div><h3 class="small">Bypass signals (answered "does not exist")</h3><p class="small faint">Firefox turns off its own encrypted DNS; Apple devices turn off iCloud Private Relay.</p><div>${B.canaries.map((d) => html`<span class="tag">${d}</span> `)}</div></div>
+    </div>
+    ${B.status && !B.status.ok ? html`<p class="small conf-low" style="margin-top:8px">${B.status.errors.join("; ")}</p>` : ""}
+  </section>`;
 }
 
 // ---------------------------------------------------------------- Schedules

@@ -70,14 +70,15 @@ class AdGuardClient:
         tok = base64.b64encode(f"{user}:{password}".encode()).decode()
         self.headers = {"Authorization": f"Basic {tok}", "Content-Type": "application/json"}
 
-    def _req(self, method: str, path: str, body=None, params: dict | None = None):
+    def _req(self, method: str, path: str, body=None, params: dict | None = None, timeout: float | None = None):
         url = f"{self.url}/control/{path}"
         if params:
             url += "?" + urllib.parse.urlencode(params)
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(url, data=data, method=method, headers=self.headers)
+        headers = self.headers if data is not None else {"Authorization": self.headers["Authorization"]}
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:
                 raw = r.read()
         except urllib.error.HTTPError as exc:
             raise AdGuardError(f"AdGuard {path}: HTTP {exc.code} {exc.read()[:200]!r}") from exc
@@ -121,3 +122,21 @@ class AdGuardClient:
 
     def set_rules(self, rules: list[str]):
         return self._req("POST", "filtering/set_rules", {"rules": rules})
+
+    # downloaded block lists ("filters" in AdGuard Home)
+    def filtering_status(self):
+        return self._req("GET", "filtering/status")
+
+    def add_filter(self, name: str, url: str):
+        return self._req("POST", "filtering/add_url", {"name": name, "url": url, "whitelist": False},
+                         timeout=120)  # AdGuard Home downloads the list before answering
+
+    def set_filter(self, url: str, name: str, enabled: bool):
+        return self._req("POST", "filtering/set_url", {"url": url, "whitelist": False,
+                                                       "data": {"name": name, "url": url, "enabled": enabled}}, timeout=120)
+
+    def refresh_filters(self):
+        return self._req("POST", "filtering/refresh", {"whitelist": False}, timeout=300)
+
+    def filtering_config(self, enabled: bool, interval_hours: int):
+        return self._req("POST", "filtering/config", {"enabled": enabled, "interval": interval_hours})

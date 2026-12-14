@@ -62,6 +62,11 @@ def test_csrf_required(client):
 def test_default_password_flag_and_change(client):
     h = login(client)
     assert client.get("/api/auth/me").json()["must_change_pw"] is True
+    # with the published default password nothing can be changed except the password itself
+    r = client.post("/api/emergency", json={"enabled": True}, headers=h)
+    assert r.status_code == 403 and "default password" in r.json()["detail"]
+    assert client.put("/api/settings", json={}, headers=h).status_code == 403
+    assert client.get("/api/devices").status_code == 200          # reading is still fine
     assert client.post("/api/auth/password", json={"current": "Firewall", "new": "weak"}, headers=h).status_code == 422
     assert client.post("/api/auth/password", json={"current": "Firewall", "new": "Dune-Sunset-42!"}, headers=h).status_code == 200
     assert client.get("/api/auth/me").json()["must_change_pw"] is False
@@ -188,3 +193,42 @@ def test_direct_to_router_for_iptv(client):
     rt.reconcile(force=True)
     assert "directly" in rt.effective[tv["id"]]["reason"]
     client.patch(f"/api/devices/{tv['id']}", json={"direct": False}, headers=h)
+
+
+def _wait_job():
+    import time
+    for _ in range(100):
+        if not main._bl_job["running"]:
+            return
+        time.sleep(0.05)
+
+
+def test_blocklists_api_and_sync(client):
+    h = login(client, pw="Palm-Lantern-77")
+    r = client.get("/api/blocklists")
+    assert r.status_code == 200
+    b = r.json()
+    ids = {x["id"]: x for x in b["lists"]}
+    assert ids["stevenblack"]["loaded"]["rules_count"] > 0 and "whatsapp.net" in b["allowlist"]
+    assert b["canaries"][0] == "use-application-dns.net" and b["total_rules"] > 100000
+    # viewer-level checks: switching needs admin + CSRF
+    assert client.put("/api/blocklists/youtube-ads", json={"enabled": False}).status_code == 403
+    assert client.put("/api/blocklists/nope", json={"enabled": False}, headers=h).status_code == 404
+    r = client.put("/api/blocklists/youtube-ads", json={"enabled": False}, headers=h)
+    assert r.status_code == 200
+    _wait_job()
+    res = main.STATE["rt"].sync_blocklists(force=True)
+    assert res["ok"] and not res.get("busy")
+    loaded = {f["url"]: f for f in main.STATE["rt"].adguard.filtering_status()["filters"]}
+    assert loaded[ids["youtube-ads"]["url"]]["enabled"] is False
+    assert client.get("/api/blocklists").json()["lists"][[x["id"] for x in b["lists"]].index("youtube-ads")]["enabled"] is False
+    client.put("/api/blocklists/youtube-ads", json={"enabled": True}, headers=h)
+    _wait_job()
+    main.STATE["rt"].sync_blocklists(force=True)
+    # allowlist + canary rules reach AdGuard Home's custom rules
+    main.STATE["rt"].reconcile(force=True)
+    rules = main.STATE["rt"].adguard.rules
+    assert any(r.startswith("@@||whatsapp.net^") for r in rules)
+    assert "||mask.icloud.com^$dnsrewrite=NXDOMAIN;;" in rules
+    audit = client.get("/api/audit").json()
+    assert any(a["action"] == "blocklist.disable" for a in audit["entries"])

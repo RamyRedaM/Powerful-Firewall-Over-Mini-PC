@@ -109,7 +109,7 @@ class FakeAdGuard:
         return {"running": True, "protection_enabled": True, "version": "v0.107.69 (demo)"}
 
     def services(self):
-        return {"blocked_services": [{"id": i, "name": n, "group_id": g} for i, n, g in SERVICES]}
+        return {"blocked_services": [{"id": i, "name": n, "group_id": g, "rules": [f"||{i}.com^"]} for i, n, g in SERVICES]}
 
     def clients(self):
         return {"clients": list(self.clients_v.values())}
@@ -125,6 +125,41 @@ class FakeAdGuard:
 
     def set_rules(self, rules):
         self.rules = rules
+
+    # downloaded block lists; demo rule counts are rough sizes of the real lists
+    DEMO_COUNTS = {"hagezi-pro": 241380, "stevenblack": 79540, "adaway": 6540, "yoyo": 3510, "youtube-ads": 16210,
+                   "smarttv": 520, "hagezi-doh": 3640, "adguard-dns": 61870, "hagezi-bypass": 7180, "phishing": 38900,
+                   "goodbyeads-youtube": 1290}
+    filters_v: list | None = None
+
+    def _filters(self):
+        if self.filters_v is None:
+            from . import blocklists
+            now = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3, minutes=12)
+            self.filters_v = [{"id": i + 1, "name": s["name"], "url": s["url"], "enabled": s["enabled"],
+                               "rules_count": self.DEMO_COUNTS.get(s["id"], 1000), "last_updated": now.isoformat()}
+                              for i, s in enumerate(blocklists.sources()["lists"]) if s["enabled"]]
+        return self.filters_v
+
+    def filtering_status(self):
+        return {"enabled": True, "interval": 24, "filters": self._filters(), "user_rules": self.rules}
+
+    def add_filter(self, name, url):
+        self._filters().append({"id": len(self._filters()) + 1, "name": name, "url": url, "enabled": True,
+                                "rules_count": 1290, "last_updated": dt.datetime.now(dt.timezone.utc).isoformat()})
+
+    def set_filter(self, url, name, enabled):
+        for f in self._filters():
+            if f["url"] == url:
+                f["enabled"] = enabled
+
+    def refresh_filters(self):
+        for f in self._filters():
+            f["last_updated"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        return {"updated": len(self._filters())}
+
+    def filtering_config(self, enabled, interval_hours):
+        return {}
 
     def stats(self):
         rnd = random.Random(int(time.time() // 300))

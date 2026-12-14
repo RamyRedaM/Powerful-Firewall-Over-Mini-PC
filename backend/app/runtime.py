@@ -19,7 +19,7 @@ import uuid
 from collections import deque
 from zoneinfo import ZoneInfo
 
-from . import inventory, policy, sysinfo
+from . import blocklists, inventory, policy, sysinfo
 from .config import Settings
 from .db import DB
 from .integrations import AdGuardClient, AdGuardError, PolicydClient, PolicydError
@@ -65,6 +65,7 @@ class Runtime:
         self._services_at = 0.0
         self._event_last: dict[str, float] = {}
         self._threads: list[threading.Thread] = []
+        self._bl_lock = threading.Lock()
         self.profiles = {p["id"]: p for p in self.app_profiles()}
 
     # ------------------------------------------------------------ helpers
@@ -249,6 +250,22 @@ class Runtime:
             rules.append(f"@@||{dom}^$client={'|'.join(sorted(ips))},important")
         for dom in self.db.get_setting("emergency_allowlist", []):
             rules.append(f"@@||{dom}^$important")
+        # block-list allowlist and bypass canaries; a domain the family blocks for a device stays blocked for it
+        svc_doms = self._service_domains()
+        family_blocks: dict[str, set] = {}
+        for dom, ips in deny_map.items():
+            for ip in ips:
+                family_blocks.setdefault(ip, set()).add(dom)
+        for d in devices:
+            if d.get("ip") and not d["protected"]:
+                for sid in eff_all[d["id"]]["enforce"]["services"]:
+                    family_blocks.setdefault(d["ip"], set()).update(svc_doms.get(sid, []))
+        for r in drules:
+            if r["target_type"] == "all" and r["kind"] != "allow":
+                for d in devices:
+                    if d.get("ip"):
+                        family_blocks.setdefault(d["ip"], set()).add(r["domain"])
+        rules += blocklists.base_rules(family_blocks)
         desired = {"clients": desired_clients, "rules": rules}
         dh = h(desired)
         if not force and dh == self._ag_hash and time.time() - self._ag_synced_at < 600:
@@ -266,10 +283,61 @@ class Runtime:
             self.adguard.set_rules(rules)
             self._ag_hash, self._ag_synced_at = dh, time.time()
             self.health["adguard"] = {"ok": True, "last_sync": time.time(), "clients": len(desired_clients),
-                                      "rules": len(rules) - 1}
+                                      "rules": len(rules) - 2}
         except AdGuardError as exc:
             self.health["adguard"] = {"ok": False, "error": str(exc), "last_fail": time.time()}
             self.event_once("ag_sync", 600, "critical", "dns", f"DNS filter sync failed: {exc}")
+
+    def _service_domains(self) -> dict:
+        """Domains behind each AdGuard blocked service, refreshed hourly (used to scope the allowlist)."""
+        if time.time() - getattr(self, "_svc_at", 0) > 3600:
+            try:
+                self._svc_doms = blocklists.service_domains(self.adguard.services().get("blocked_services") or [])
+                self._svc_at = time.time()
+            except AdGuardError:
+                pass
+        return getattr(self, "_svc_doms", {})
+
+    def sync_blocklists(self, force=False) -> dict:
+        """Make AdGuard Home's downloaded lists match blocklists/sources.json plus the dashboard switches.
+        Adds missing lists, switches lists on or off. Never removes lists an admin added by hand."""
+        if not self._bl_lock.acquire(blocking=False):
+            return {"ok": True, "busy": True}
+        try:
+            return self._sync_blocklists()
+        finally:
+            self._bl_lock.release()
+
+    def _sync_blocklists(self) -> dict:
+        # compared with AdGuard Home's live state every run (one GET), so an installer re-run or a change made
+        # in AdGuard Home's own page is brought back to sources.json + dashboard switches within 15 minutes
+        want = blocklists.desired(self.db.get_setting("blocklist_overrides", {}))
+        changed, errors = 0, []
+        try:
+            have = {f["url"]: f for f in (self.adguard.filtering_status().get("filters") or [])}
+            for s in want:
+                cur = have.get(s["url"])
+                try:
+                    if cur is None and s["enabled"]:
+                        self.adguard.add_filter(s["name"], s["url"])
+                        changed += 1
+                    elif cur is not None and bool(cur.get("enabled")) != s["enabled"]:
+                        self.adguard.set_filter(cur["url"], cur.get("name") or s["name"], s["enabled"])
+                        changed += 1
+                except AdGuardError as exc:
+                    errors.append(f"{s['name']}: {exc}")
+            hours = blocklists.sources()["update_interval_hours"]
+            try:
+                self.adguard.filtering_config(True, hours)
+            except AdGuardError:
+                pass
+        except AdGuardError as exc:
+            errors.append(str(exc))
+        if errors:
+            self.event_once("blocklists", 3600, "warning", "dns", "Some block lists could not be updated: " +
+                            "; ".join(errors)[:300])
+        self.health["blocklists"] = {"ok": not errors, "checked": time.time(), "changed": changed, "errors": errors}
+        return {"ok": not errors, "changed": changed, "errors": errors}
 
     # ------------------------------------------------------------ discovery
     def discover(self):
@@ -496,7 +564,7 @@ class Runtime:
         jobs = [("reconcile", TICK_RECONCILE, self.reconcile), ("traffic", TICK_TRAFFIC, self.collect_traffic),
                 ("discovery", TICK_DISCOVERY, self.discover), ("health", TICK_HEALTH, self.check_health),
                 ("next-changes", 60, self.compute_next_changes), ("rollup", 300, self.rollup),
-                ("retention", 6 * 3600, self.retention)]
+                ("retention", 6 * 3600, self.retention), ("blocklists", 900, self.sync_blocklists)]
         self.reconcile(force=True)
         for name, every, fn in jobs:
             t = threading.Thread(target=self._loop, args=(name, every, fn), name=f"ff-{name}", daemon=True)

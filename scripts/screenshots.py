@@ -97,6 +97,10 @@ def main():
         pg.goto(f"{BASE}/#/settings")
         pg.wait_for_timeout(1000)
         pg.locator("section.panel", has=pg.locator("#pw")).first.screenshot(path=str(OUT / "26-change-password.png"))
+        # block lists panel (Content filtering)
+        pg.goto(f"{BASE}/#/content")
+        pg.wait_for_timeout(1500)
+        pg.locator("section.panel", has_text="Ad and tracker block lists").first.screenshot(path=str(OUT / "27-blocklists.png"))
         # mobile
         m = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         m.add_cookies(ctx.cookies())

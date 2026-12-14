@@ -6,6 +6,7 @@ A family network firewall for an **x86-64 mini PC with two 2.5 Gigabit Ethernet 
 - pause the internet for any device right now, or on a schedule (bedtime, homework time, school nights)
 - block apps and services (TikTok, Roblox, YouTube, Steam and more) per device or per group
 - filter content categories (adult, gambling, social media, games, streaming, dating) and force Safe Search
+- block ads, trackers and smart-TV telemetry for the whole house with the block lists from the **EspHOLE** and **Smart PieHOLE** projects ([blocklists/](blocklists/README.md))
 - watch live and historical traffic, DNS statistics, alerts and reports
 
 A monitor on the mini PC (HDMI, DisplayPort or USB-C) shows a live health board: internet status, bandwidth, devices online, blocked lookups, CPU, temperature and the state of each service. The full dashboard is only available when you sign in from a browser on your home network.
@@ -82,7 +83,8 @@ The mini PC keeps one cable to your router and gets the static IP **192.168.1.53
 | **ff-policyd** (this repo) | The only root component. Validates and applies rules | Keeps the web app unprivileged |
 | **NetworkManager** | Static LAN address, DHCP on the WAN port | Scriptable, with automatic rollback at cutover |
 | **dnsmasq** | DHCP server and address reservations | Mature, tiny, reloads reservations live |
-| **AdGuard Home** | DNS filtering, per-device app and category blocking, Safe Search, query log | Maintained service lists and per-client settings with an API |
+| **AdGuard Home** v1.0.2 | DNS filtering, per-device app and category blocking, Safe Search, query log | Maintained service lists and per-client settings with an API |
+| **Block lists** ([blocklists/](blocklists/README.md)) | 10 ad / tracker / bypass lists, allowlist and bypass signals merged from EspHOLE and Smart PieHOLE | Same lists you already run, refreshed daily, switchable from the dashboard |
 | **ff-web** (FastAPI, this repo) | Dashboard, API, policy engine, scheduler, statistics | One place for every decision |
 | **Caddy** | HTTPS for the dashboard, LAN address only | Automatic local certificate |
 | SQLite | Devices, rules, schedules, traffic history | Single appliance, zero maintenance |
@@ -137,10 +139,11 @@ The mini PC needs internet access during installation. In Step 6 you download **
 | Debian / Ubuntu packages: `nftables dnsmasq caddy python3 python3-venv python3-pip network-manager ethtool pciutils rfkill curl ca-certificates iproute2 ieee-data conntrack rsync smartmontools nmap` | Your OS package mirror | Signed by the OS (apt) |
 | Network and graphics firmware (Debian): `firmware-realtek firmware-amd-graphics` | Debian `non-free-firmware` | Signed by Debian (apt) |
 | Status screen: `cage chromium fonts-dejavu-core` | Debian package mirror | Signed by Debian (apt) |
-| **AdGuard Home** `AdGuardHome_linux_amd64.tar.gz` + `checksums.txt` | github.com/AdguardTeam/AdGuardHome, latest release | SHA-256 compared with the official checksum; install stops if it does not match |
+| **AdGuard Home v1.0.2** `AdGuardHome_linux_amd64.tar.gz` + `checksums.txt` | github.com/AdguardTeam/AdGuardHome releases (pinned to the tested version; `FF_ADGUARD_VERSION` in `firewall.env`) | SHA-256 compared with the official checksum; install stops if it does not match |
+| **Ad and tracker block lists** (HaGeZi Multi PRO, StevenBlack, AdAway, Peter Lowe, YouTube ads, Smart TV, HaGeZi DoH, AdGuard DNS filter, HaGeZi bypass, Phishing) | Each list's own site, listed in [blocklists/sources.json](blocklists/sources.json) | Downloaded by AdGuard Home over HTTPS, refreshed every 24 hours |
 | Python packages `fastapi uvicorn python-multipart` ([backend/requirements.txt](backend/requirements.txt)) | PyPI, into `/opt/family-firewall/venv` | pip over HTTPS |
 
-Chart.js and the dashboard font are already inside the repository (no CDN at run time). The AdGuard Home block lists are fetched by AdGuard Home itself once it runs.
+Chart.js, the dashboard font and the block-list catalog (`blocklists/`: list sources, allowlist, bypass signals) are already inside the repository. The lists themselves are fetched by AdGuard Home once it runs.
 
 ---
 
@@ -297,6 +300,14 @@ The installer lists the Ethernet ports, marks the one cabled to your router toda
 It then installs the packages and firmware, AdGuard Home, the firewall daemon, the dashboard, the 2.5G port tuning and the status screen, turns the unused Wi-Fi and Bluetooth radios off, and ends with:
 
 ```text
+==> 6/10  AdGuard Home (DNS filtering)
+    AdGuard Home v1.0.2
+    Checksum verified
+    adding block list: HaGeZi Multi PRO (ads, trackers, telemetry, scams) (downloading)
+    adding block list: StevenBlack unified hosts (downloading)
+    ...
+    10 block lists enabled (blocklists/sources.json), refreshed every 24 h
+...
 ==> 10/10  Check
     running  ff-policyd
     running  ff-web
@@ -419,7 +430,7 @@ Sign in with:
 
 ### 4.2 Change the password (do this first)
 
-The dashboard opens **Settings** and shows a banner on every page until you do this. Fill in the current password (`Firewall`), then a new one with at least 10 characters and three of: lowercase, uppercase, digits, symbols. Click **Change password**.
+The dashboard opens **Settings** and shows a banner on every page until you do this. Because the default password is published in this README, **nothing else can be saved until it is changed** (you can still look around). Fill in the current password (`Firewall`), then a new one with at least 10 characters and three of: lowercase, uppercase, digits, symbols. Click **Change password**.
 
 ![Change password](docs/images/26-change-password.png)
 
@@ -490,33 +501,44 @@ A schedule does nothing on its own; the next step uses it.
 
 ![New content rule](docs/images/23-content-rule.png)
 
-### 4.11 Block apps and games (optional)
+### 4.11 Check the ad and tracker block lists
+
+The lists from your EspHOLE and Smart PieHOLE ad blockers are loaded during installation and block ads and trackers for **every** device, children and adults alike.
+
+1. **Content filtering** > scroll to **Ad and tracker block lists**.
+2. Each list shows where it came from, how many domains it blocks and when it was last refreshed (every 24 hours). The total at the top should be several hundred thousand rules.
+3. If something stops working (for example YouTube videos on one TV), switch **YouTube ad servers** off with its checkbox; the change applies within seconds. **Update lists now** downloads every list again.
+4. **Never blocked by these lists** shows the allowlist (WhatsApp, Microsoft sign-in, UAE PASS, banks and ISPs). Your own app and domain rules still win for a child's device.
+
+![Ad and tracker block lists](docs/images/27-blocklists.png)
+
+### 4.12 Block apps and games (optional)
 
 1. **App / service control** > **New app rule**.
 2. Pick the device or group, tick the apps (for example *Roblox*, *Fortnite*, *TikTok*), choose **When** (always or a schedule), click **Create rule**. Each app shows how it is blocked and how reliable that is.
 
 ![App rule editor](docs/images/15-rule-editor.png)
 
-### 4.12 Try a pause, then resume
+### 4.13 Try a pause, then resume
 
 1. **Overview** (or **Internet access**) > **Pause** on a child's device > pick *15 min* > **Pause now**.
 2. On that device, a website no longer loads. Click **Resume** and it works again.
 
 ![Pause dialog](docs/images/16-pause-dialog.png)
 
-### 4.13 Know where the emergency switch is
+### 4.14 Know where the emergency switch is
 
 **Internet access** > **Turn lockdown on** takes every device offline except protected admin devices. It asks for confirmation first. Click **Turn lockdown off** to end it.
 
 ![Lockdown confirmation](docs/images/24-lockdown-confirm.png)
 
-### 4.14 Add a second account (optional)
+### 4.15 Add a second account (optional)
 
 **Settings > Users > Add user**: a *Viewer* can see dashboards but cannot change rules; an *Admin* can do everything.
 
 ![Add user](docs/images/25-add-user.png)
 
-### 4.15 Check system health
+### 4.16 Check system health
 
 **System health** should show every service **OK**, both ports **up** with their speed (2.5 Gb/s to a 2.5G device, 1 Gb/s to a Gigabit router), and a normal CPU temperature.
 
@@ -545,6 +567,9 @@ The firewall starts by itself at power-on; nothing has to be started by hand. Th
 | Follow logs live | `journalctl -u ff-web -u ff-policyd -f` |
 | Show the live firewall rules | `sudo nft list table inet ff` |
 | Show DHCP leases | `cat /var/lib/misc/dnsmasq.leases` |
+| See the ad block lists, rule counts, last update | `sudo ff-blocklists status` |
+| Apply edits to `blocklists/sources.json` or the allowlist | `sudo ff-blocklists sync` |
+| Download every block list again now | `sudo ff-blocklists update` |
 | Back up now | `sudo ff-backup` |
 | Restore a backup | `sudo ff-restore /var/lib/family-firewall/backups/<file>.json` |
 | Internet down, dashboard unreachable | `sudo ff-recover open` |
@@ -555,6 +580,8 @@ The firewall starts by itself at power-on; nothing has to be started by hand. Th
 | Where things live | Path |
 |---|---|
 | Your settings | `/etc/family-firewall/firewall.env` |
+| Block-list catalog (sources, allowlist, bypass signals) | `/opt/family-firewall/blocklists/` ([blocklists/README.md](blocklists/README.md)) |
+| Your own extra allowed domains | `/etc/family-firewall/allowlist.local.txt` (one per line, then `sudo ff-blocklists sync`) |
 | Installed program | `/opt/family-firewall` |
 | Database, backups, state | `/var/lib/family-firewall` |
 | Install log | `/var/log/family-firewall-install.log` |
@@ -599,7 +626,7 @@ Creating a rule: pick device or group, what to block, when (always or a schedule
 ![Rule editor](docs/images/15-rule-editor.png)
 
 ### Content filtering
-Category rules, the method and source behind each category, Safe Search, custom categories and per-device or per-group allow and block lists (for example, always allow `khanacademy.org` for Children).
+Category rules, the method and source behind each category, Safe Search, custom categories and per-device or per-group allow and block lists (for example, always allow `khanacademy.org` for Children). The **Ad and tracker block lists** panel switches the EspHOLE / Smart PieHOLE lists on and off and shows their rule counts.
 
 ![Content filtering](docs/images/07-content-filtering.png)
 
@@ -725,10 +752,13 @@ Open http://127.0.0.1:8080 and sign in with `admin` / `Firewall`. The status scr
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                                                     # unit + API security tests
+python -m pytest                                                     # 96 tests: units, API security, every API route
 sudo python3 tests/netns/enforcement_test.py                         # real-kernel enforcement, both modes
 sudo python3 tests/netns/performance_test.py --mode gateway          # 12 simulated devices, 2.5G ports
+python tests/ui/ui_audit.py http://127.0.0.1:8080                    # browser sweep of every page and dialog (demo mode)
 ```
+
+**Full system audit:** [docs/AUDIT.md](docs/AUDIT.md) covers every function (79 API routes, 12 pages, policy engine, firewall daemon, DNS filter against a real AdGuard Home, installer and tools). It found 9 problems, all fixed in this release; the two most important were an installer stop with the current AdGuard Home and the default password being usable for changes.
 
 The enforcement test builds a miniature home network out of Linux network namespaces, gives the firewall the mini PC's port names (`enp2s0` LAN, `enp1s0` WAN), and runs the real policy daemon: it checks that blocked devices really lose internet, other devices do not, DNS is redirected, DNS-over-TLS is refused, nothing on the mini PC is reachable from the WAN side, ports are blocked per device, lockdown spares admin devices, rules survive a restart, invalid updates leave the previous rules in force, fail-closed works, and unprivileged users cannot talk to the daemon. Latest results: [docs/testing.md](docs/testing.md), [docs/performance.md](docs/performance.md).
 
@@ -759,15 +789,16 @@ Powerful-Firewall-Over-Mini-PC/
   backend/app/              FastAPI app: auth, db, policy engine, scheduler, collectors, AdGuard sync, demo
   frontend/                 dashboard (HTML/CSS/JS, no build step), login, kiosk page, vendored Chart.js and font
   kiosk/                    text-mode status screen
+  blocklists/               ad / tracker block lists, allowlist and bypass signals (from EspHOLE and Smart PieHOLE)
   network/                  dnsmasq, Caddy and sysctl templates
   services/systemd/         ff-policyd, ff-web, ff-kiosk, ff-kiosk-tty, ff-nic-tune units
   migrations/               SQLite schema
-  scripts/                  ff-recover, ff-status, ff-nic-tune, ff-reset-password, ff-backup, ff-restore, AdGuard setup, screenshots
-  tests/                    unit, integration (API security), netns (real kernel enforcement and performance)
-  docs/                     architecture, topology, hardware, security, limitations, operations, recovery, backup, testing, API
+  scripts/                  ff-recover, ff-status, ff-nic-tune, ff-blocklists, ff-reset-password, ff-backup, ff-restore, AdGuard setup, screenshots
+  tests/                    unit, integration (API security, every route), netns (kernel enforcement, performance), ui (browser sweep)
+  docs/                     architecture, topology, hardware, security, limitations, operations, recovery, backup, testing, API, AUDIT
 ```
 
-API documentation is generated live at **https://192.168.1.53/api/docs** (OpenAPI). See [docs/api.md](docs/api.md).
+API documentation is generated live at **https://192.168.1.53/api/docs** (OpenAPI, sign in first). See [docs/api.md](docs/api.md).
 
 ---
 
@@ -785,6 +816,7 @@ API documentation is generated live at **https://192.168.1.53/api/docs** (OpenAP
 | New health checks | | Port link speed per port (alert below 1 Gbit/s), CPU clock |
 | Port tuning | fq_codel | fq_codel, Energy Efficient Ethernet off, larger rings (`ff-nic-tune`) |
 | Spare radios | | Wi-Fi and Bluetooth switched off |
+| Ad blocking | AdGuard starter lists | The EspHOLE and Smart PieHOLE lists, allowlist and bypass signals, switchable in the dashboard |
 | Screen | micro-HDMI, DSI | HDMI, DisplayPort, USB-C |
 | Config key for the LAN address | `FF_PI_IP` | `FF_HOST_IP` (`FF_PI_IP` still accepted) |
 

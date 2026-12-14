@@ -1,0 +1,17 @@
+#!/bin/sh
+# Ad / tracker block lists (blocklists/ folder, merged from EspHOLE and Smart PieHOLE).
+#   sudo ff-blocklists status    lists loaded in AdGuard Home, rule counts, last update
+#   sudo ff-blocklists sync      apply blocklists/sources.json (add lists, switch on/off)
+#   sudo ff-blocklists update    download every enabled list again now
+# Allowlist and bypass canaries (allowlist.txt, bypass-canaries.txt, /etc/family-firewall/allowlist.local.txt)
+# are applied by the dashboard service on its next DNS filter sync, at most 10 minutes later.
+[ "$(id -u)" -eq 0 ] || { echo "Run with sudo"; exit 1; }
+PY=/opt/family-firewall/venv/bin/python
+SETUP=/opt/family-firewall/scripts/ff_adguard_setup.py
+CONF=/etc/family-firewall/firewall.env
+case "${1:-status}" in
+  status) "$PY" "$SETUP" --config "$CONF" --status ;;
+  sync)   "$PY" "$SETUP" --config "$CONF" --lists-only && systemctl restart ff-web && echo "Dashboard restarted: allowlist and canaries re-applied" ;;
+  update) "$PY" "$SETUP" --config "$CONF" --refresh ;;
+  *) sed -n '2,7p' "$0"; exit 2 ;;
+esac

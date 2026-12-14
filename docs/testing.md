@@ -1,12 +1,12 @@
 # Test report
 
-Run date: 14 December 2026. Environment: Linux x86_64 cloud VM, 2 cores (kernel 6.18, nftables 1.0.9, IPv6 disabled in that kernel), Python 3.13, Google Chrome (Playwright) for the screenshots and UI checks. **Not yet run on the mini PC hardware**: see "Still to verify on the mini PC" below.
+Run date: 14 December 2026 (full audit: [AUDIT.md](AUDIT.md)). Environment: Linux x86_64 cloud VM, 2 cores (kernel 6.18, nftables 1.0.9, IPv6 disabled in that kernel), Python 3.13, Google Chrome (Playwright) for the screenshots and UI checks. **Not yet run on the mini PC hardware**: see "Still to verify on the mini PC" below.
 
 ## How to run
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                                   # 77 unit + API tests
+python -m pytest                                   # 96 unit + API tests (every API route)
 sudo python3 tests/netns/enforcement_test.py       # 48 real-kernel enforcement checks (single + gateway)
 sudo python3 tests/netns/performance_test.py --mode gateway   # 12 devices, 2.5G port model
 ```
@@ -21,11 +21,14 @@ sudo python3 tests/netns/performance_test.py --mode gateway   # 12 devices, 2.5G
 | Unit (new): ifupdown hand-over keeps loopback and other interfaces, comments out only the two ports | passed |
 | Unit (new): Ryzen `k10temp` Tctl / Intel `coretemp` temperature, CPU clock, API-compatible throttle field | passed |
 | Integration: API security (auth, CSRF, roles, rate limit, input validation), enforcement path, backup/restore, reports | passed |
-| **Total pytest** | **77 / 77 passed** |
+| Unit (new): block lists from EspHOLE and Smart PieHOLE: catalog, allowlist, local allowlist, dashboard switches, scoped allowlist rules, bypass canaries | passed |
+| Integration (new): every one of the 79 API routes driven once with its effect checked (`test_functions.py`), block-list API and sync, default-password lock, CSV formula neutralising | passed |
+| **Total pytest** | **96 / 96 passed** |
 | Real-kernel enforcement (network namespaces, real `ff-policyd`, firewall ports named `enp2s0` / `enp1s0`) | **48 / 48 passed** (34 single-port, 15 gateway, incl. WAN-side exposure), 1 skipped (IPv6: kernel without IPv6) |
 | Performance with 12 devices, 2.5G ports, 1 and 2.5 Gbit/s lines: see [performance.md](performance.md) | gateway mode: no slowdown, also down + up at once; single-port: one direction unchanged, down + up at once halved |
 | Cutover script generation for NetworkManager, ifupdown and netplan, single and gateway (`sh -n` on each) | passed (found and fixed a single-port abort) |
-| UI: all pages and the status screen render in demo mode with the new labels (screenshots regenerated) | passed |
+| UI: browser sweep `tests/ui/ui_audit.py`: 12 pages, every device page, 16 dialogs, viewer view, phone layout, status screen | **65 / 65, 0 errors** |
+| DNS filter against a **real AdGuard Home v1.0.2**: setup, lists, clients, rules, allowlist scoping, canaries (see [AUDIT.md](AUDIT.md)) | passed after 2 fixes |
 | `bash -n` and shellcheck on installer and tools (warnings only: style) | passed |
 
 ### pytest cases
@@ -47,6 +50,25 @@ integration/test_api.py::test_backup_restore_roundtrip
 integration/test_api.py::test_reports_and_exports
 integration/test_api.py::test_logout_invalidates_session
 integration/test_api.py::test_direct_to_router_for_iptv
+integration/test_api.py::test_blocklists_api_and_sync
+integration/test_functions.py::test_read_only_views
+integration/test_functions.py::test_people_and_groups_crud
+integration/test_functions.py::test_device_lifecycle
+integration/test_functions.py::test_schedule_policy_override_and_lockdown
+integration/test_functions.py::test_apps_categories_and_domains
+integration/test_functions.py::test_blocklist_refresh_job
+integration/test_functions.py::test_events_settings_users_backup_system
+integration/test_functions.py::test_two_step_sign_in
+integration/test_functions.py::test_csv_export_neutralises_formulas
+integration/test_functions.py::test_restore_from_backup_file
+integration/test_functions.py::test_event_ack_forced
+integration/test_functions.py::test_logout
+unit/test_blocklists.py::test_sources_file_is_valid_and_merged_from_both_projects
+unit/test_blocklists.py::test_allowlist_and_canaries_from_the_projects
+unit/test_blocklists.py::test_local_allowlist_is_merged_and_validated
+unit/test_blocklists.py::test_overrides_switch_lists
+unit/test_blocklists.py::test_allowlist_never_beats_a_parents_block
+unit/test_blocklists.py::test_service_domains_from_adguard_rules
 unit/test_ifupdown_strip.py::test_only_our_ports_are_commented_out
 unit/test_ifupdown_strip.py::test_untouched_when_names_absent
 unit/test_nft_auth.py::test_render_contains_core_rules
@@ -194,4 +216,5 @@ unit/test_sysinfo_x86.py::test_throttled_kept_for_api_compatibility
 6. Reboot the mini PC during an active bedtime block; confirm the device is still blocked after boot.
 7. `sudo ff-recover open`, then `sudo systemctl start ff-web`.
 8. Status screen on your monitor (resolution and rotation, docs/kiosk-screen.md).
-9. Pull the power cord: the mini PC should start by itself when power returns (BIOS: Restore on AC power loss).
+9. `sudo ff-blocklists status`: all 10 block lists loaded with rule counts.
+10. Pull the power cord: the mini PC should start by itself when power returns (BIOS: Restore on AC power loss).

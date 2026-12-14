@@ -175,7 +175,7 @@ chown root:ffweb "$CONF"; chmod 0640 "$CONF"
 python3 -m venv "$PREFIX/venv"
 "$PREFIX/venv/bin/pip" install -q --upgrade pip
 "$PREFIX/venv/bin/pip" install -q -r "$PREFIX/backend/requirements.txt"
-for t in ff-recover ff-reset-password ff-backup ff-restore ff-status ff-cutover ff-confirm-network ff-nic-tune; do
+for t in ff-recover ff-reset-password ff-backup ff-restore ff-status ff-cutover ff-confirm-network ff-nic-tune ff-blocklists; do
   ln -sf "$PREFIX/scripts/$t" "/usr/local/sbin/$t"; chmod 0755 "$PREFIX/scripts/$t"
 done
 ln -sf "$PREFIX/installer/configure-network.sh" /usr/local/sbin/ff-configure-network
@@ -210,7 +210,11 @@ if systemctl is-active --quiet systemd-resolved; then
 fi
 if [[ ! -x /opt/AdGuardHome/AdGuardHome ]]; then
   TMP=$(mktemp -d)
-  BASE=https://github.com/AdguardTeam/AdGuardHome/releases/latest/download
+  # Pinned to the version this project was tested with (FF_ADGUARD_VERSION=latest to follow upstream)
+  AGV=${FF_ADGUARD_VERSION:-v1.0.2}
+  if [[ "$AGV" == latest ]]; then BASE=https://github.com/AdguardTeam/AdGuardHome/releases/latest/download
+  else BASE=https://github.com/AdguardTeam/AdGuardHome/releases/download/$AGV; fi
+  info "AdGuard Home $AGV"
   curl -fsSL -o "$TMP/agh.tar.gz" "$BASE/AdGuardHome_linux_amd64.tar.gz" || die "Download of AdGuard Home failed"
   curl -fsSL -o "$TMP/checksums.txt" "$BASE/checksums.txt" || die "Download of AdGuard Home checksums failed"
   WANT=$(awk '/AdGuardHome_linux_amd64.tar.gz/{print $1}' "$TMP/checksums.txt")

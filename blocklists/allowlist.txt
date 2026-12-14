@@ -1,0 +1,23 @@
+# Domains that the ad and tracker block lists must never block (they and their subdomains).
+# Merged from EspHOLE (firmware/esphole_s3/config.h ALLOWLIST) and Smart PieHOLE
+# (config/piehole.toml learning.extra_protected), plus sites a family needs every day.
+#
+# This only overrides the block LISTS. Your own rules still win: if you block an app
+# (for example WhatsApp) or a domain for a device or group in the dashboard, that device
+# stays blocked even when the domain is listed here.
+#
+# Local additions without editing this file: /etc/family-firewall/allowlist.local.txt
+# (same format), then: sudo ff-blocklists sync
+
+# --- from EspHOLE: things block lists are known to break
+whatsapp.net                 # WhatsApp media and calls
+login.microsoftonline.com    # Microsoft 365 / Teams / school accounts sign-in
+s.youtube.com                # YouTube watch history
+
+# --- from Smart PieHOLE: UAE services that must keep working
+etisalat.ae
+eand.com
+du.ae
+uaepass.ae                   # UAE PASS government sign-in
+dubai.ae
+emiratesnbd.com
