@@ -2,7 +2,7 @@
 
 <img src="frontend/img/shield.svg" width="80" alt="">
 
-# Mini PC Family Firewall
+# Mini PC Powerful Firewall
 
 **Whole-home parental controls, ad blocking and network visibility on a small x86 box that you own.**<br>
 No cloud account, no subscription, nothing to install on the children's devices.
